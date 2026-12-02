@@ -5018,6 +5018,12 @@ public:
 
     Element2 operator / (const Element2& value) const
     { return Element2(x / value.x, y / value.z); }
+
+    bool operator == (const Element2& value) const
+    { return (x == value.x) && (y == value.y); }
+
+    bool operator != (const Element2& value) const
+    { return (x != value.x) || (y != value.y); }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -5052,6 +5058,12 @@ public:
 
     Element3 operator / (const Element3& value) const
     { return Element3(x / value.x, y / value.z, z / value.z); }
+
+    bool operator == (const Element3& value) const
+    { return (x == value.x) && (y == value.y) && (z == value.z); }
+
+    bool operator != (const Element3& value) const
+    { return (x != value.x) || (y != value.y) || (z != value.z); }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -5087,6 +5099,12 @@ public:
 
     Element4 operator / (const Element4& value) const
     { return Element4(x / value.x, y / value.z, z / value.z, w / value.w); }
+
+    bool operator == (const Element4& value) const
+    { return (x == value.x) && (y == value.y) && (z == value.z) && (w == value.w); }
+
+    bool operator != (const Element4& value) const
+    { return (x != value.x) || (y != value.y) || (z != value.z) && (w != value.w); }
 };
 
 using Byte2   = Element2<int8_t>;
