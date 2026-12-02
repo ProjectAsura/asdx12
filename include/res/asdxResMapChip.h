@@ -25,8 +25,9 @@ enum TILE_FLAGS : uint8_t
     TILE_FLAG_COLLISION = 0x1 << 0,   //!< 衝突判定あり.
     TILE_FLAG_EVENT     = 0x1 << 1,   //!< イベントあり.
     TILE_FLAG_DAMAGE    = 0x1 << 2,   //!< ダメージあり.
-    TILE_FLAG_TOL       = 0x1 << 3,   //!< 離着陸可能 (TOL: Take Off and Landing).
-    TILE_FLAG_HIDEBODY  = 0x1 << 4,   //!< キャラの胴体部分を隠す.
+    TILE_FLAG_HIDEBODY  = 0x1 << 3,   //!< キャラの胴体部分を隠す.
+    TILE_FLAG_SEA_SHIP  = 0x1 << 4,   //!< 船発着可能.
+    TILE_FLAG_AIR_SHIP  = 0x1 << 5,   //!< 飛空艇発着可能.
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -28,7 +28,7 @@ namespace {
 //-----------------------------------------------------------------------------
 // Constant Values.
 //-----------------------------------------------------------------------------
-static constexpr uint32_t CURRENT_VERSION = 3u;     //!< 現在のバイナリバージョン.
+static constexpr uint32_t CURRENT_VERSION = 4u;     //!< 現在のバイナリバージョン.
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -39,8 +39,9 @@ enum TILE_FLAG
     TILE_FLAG_COLLISION = 0x1 << 0,   //!< 衝突判定あり.
     TILE_FLAG_EVENT     = 0x1 << 1,   //!< イベントあり.
     TILE_FLAG_DAMAGE    = 0x1 << 2,   //!< ダメージあり.
-    TILE_FLAG_TOL       = 0x1 << 3,   //!< 離着陸可能 (TOL: Take Off and Landing).
-    TILE_FLAG_HIDEBODY  = 0x1 << 4,   //!< キャラ胴体を隠す.
+    TILE_FLAG_HIDEBODY  = 0x1 << 3,   //!< キャラ胴体を隠す.
+    TILE_FLAG_SEA_SHIP  = 0x1 << 4,   //!< 船発着可能.
+    TILE_FLAG_AIR_SHIP  = 0x1 << 5,   //!< 飛行船発着可能.
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -51,9 +52,10 @@ struct TileProp
     uint8_t HasCollision : 1 = 0;
     uint8_t HasEvent     : 1 = 0;
     uint8_t HasDamage    : 1 = 0;
-    uint8_t EnableTOL    : 1 = 0;
     uint8_t HideBody     : 1 = 0;
-    uint8_t Reserved     : 3 = 0;
+    uint8_t SeaShip      : 1 = 0;
+    uint8_t AirShip      : 1 = 0;
+    uint8_t Reserved     : 2 = 0;
     uint8_t Prob             = 0;
 };
 
@@ -271,9 +273,13 @@ bool LoadMapData(const char* path, MapData& outData)
                     {
                         tp.HasDamage = prop->BoolAttribute("value") ? 1 : 0;
                     }
-                    else if (_stricmp(name, "tol") == 0)
+                    else if (_stricmp(name, "seaship") == 0)
                     {
-                        tp.EnableTOL = prop->BoolAttribute("value") ? 1 : 0;
+                        tp.SeaShip = prop->BoolAttribute("value") ? 1 : 0;
+                    }
+                    else if (_stricmp(name, "airship") == 0)
+                    {
+                        tp.AirShip = prop->BoolAttribute("value") ? 1 : 0;
                     }
                     else if (_stricmp(name, "prob") == 0)
                     {
@@ -555,8 +561,11 @@ bool MapChipConverter::Convert(const Desc& desc)
             if (tile.Prop.HasDamage)
                 flags |= TILE_FLAG_DAMAGE;
 
-            if (tile.Prop.EnableTOL)
-                flags |= TILE_FLAG_TOL;
+            if (tile.Prop.SeaShip)
+                flags |= TILE_FLAG_SEA_SHIP;
+
+            if (tile.Prop.AirShip)
+                flags |= TILE_FLAG_AIR_SHIP;
 
             if (tile.Prop.HideBody)
                 flags |= TILE_FLAG_HIDEBODY;
