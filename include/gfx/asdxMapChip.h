@@ -124,7 +124,7 @@ public:
     //! @param[in]      w       スクリーン横幅.
     //! @param[in]      h       スクリーン縦幅.
     //-------------------------------------------------------------------------
-    void SetScreenSize(uint32_t w, uint32_t h);
+    void SetScreenSize(SpriteRenderer& renderer,uint32_t w, uint32_t h);
 
     //-------------------------------------------------------------------------
     //! @brief      描画タイルサイズを設定します.
@@ -250,40 +250,24 @@ public:
     //-------------------------------------------------------------------------
     //! @brief      タイルマージンを設定します.
     //! 
-    //! @param[in]      left        左タイルマージン.
-    //! @param[in]      right       右タイルマージン.
-    //! @param[in]      top         上タイルマージン.
-    //! @param[in]      bottom      下タイルマージン.
+    //! @param[in]      x           X方向のタイルマージン.
+    //! @param[in]      y           Y方向のタイルマージン.
     //-------------------------------------------------------------------------
-    void SetBlankMargin(int left, int right, int top, int bottom);
+    void SetBlankMargin(int x, int y);
 
     //-------------------------------------------------------------------------
     //! @brief      左タイルマージンを取得します.
     //! 
     //! @return     左タイルマージンを返却します.
     //-------------------------------------------------------------------------
-    int GetBlankMarginL() const;
-
-    //-------------------------------------------------------------------------
-    //! @brief      右タイルマージンを取得します.
-    //! 
-    //! @return     右タイルマージンを返却します.
-    //-------------------------------------------------------------------------
-    int GetBlankMarginR() const;
+    int GetBlankMarginX() const;
 
     //-------------------------------------------------------------------------
     //! @brief      上タイルマージンを取得します.
     //! 
     //! @return     上タイルマージンを返却します.
     //-------------------------------------------------------------------------
-    int GetBlankMarginT() const;
-
-    //-------------------------------------------------------------------------
-    //! @brief      下タイルマージンを取得します.
-    //! 
-    //! @return     下タイルマージンを返却します.
-    //-------------------------------------------------------------------------
-    int GetBlankMarginB() const;
+    int GetBlankMarginY() const;
 
 private:
     ///////////////////////////////////////////////////////////////////////////
@@ -322,10 +306,8 @@ private:
     int             m_DrawCols      = 0;
     bool            m_Clamp         = false;
     TextureHolder   m_Texture       = {};
-    int             m_BlankMarginL  = 2;
-    int             m_BlankMarginR  = 2;
-    int             m_BlankMarginT  = 2;
-    int             m_BlankMarginB  = 2;
+    int             m_BlankMarginX  = 0;
+    int             m_BlankMarginY  = 0;
 
     std::unordered_map<uint32_t, ChipFrame> m_ChipFrames;
     std::vector<LayerInfo>                  m_LayerInfos;

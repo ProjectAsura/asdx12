@@ -205,24 +205,21 @@ void MapChip::Draw(SpriteRenderer& renderer, D3D12_GPU_DESCRIPTOR_HANDLE sampler
         const auto tileOffset = GetLayerTileOffset(l);
         const auto chipOffset = GetLayerChipOffset(l);
 
-        for(int y = -m_BlankMarginL; y < m_DrawRows + m_BlankMarginR; ++y)
+        for(int y = -1; y <= m_DrawRows; ++y)
         {
-            for(int x = -m_BlankMarginT; x < m_DrawCols + m_BlankMarginB; ++x)
+            for(int x = -1; x <= m_DrawCols; ++x)
             {
-                auto tx = (x >= 0) ? x : columns - 1;
-                auto ty = (y >= 0) ? y : rows - 1;
-
                 // 行番号と列番号を算出.
-                uint32_t idX, idY;
+                int idX, idY;
                 if (m_Clamp)
                 {
-                    idX = asdx::Clamp(tx + m_TileOffsetX + tileOffset.x, 0u, columns);
-                    idY = asdx::Clamp(ty + m_TileOffsetY + tileOffset.y, 0u, rows);
+                    idX = asdx::Clamp<int>(x + m_TileOffsetX + tileOffset.x - m_BlankMarginX, 0, columns);
+                    idY = asdx::Clamp<int>(y + m_TileOffsetY + tileOffset.y - m_BlankMarginY, 0, rows);
                 }
                 else
                 {
-                    idX = (tx + m_TileOffsetX + tileOffset.x) % columns;
-                    idY = (ty + m_TileOffsetY + tileOffset.y) % rows;
+                    idX = asdx::Wrap<int>(x + m_TileOffsetX + tileOffset.x - m_BlankMarginX, 0, columns);
+                    idY = asdx::Wrap<int>(y + m_TileOffsetY + tileOffset.y - m_BlankMarginY, 0, rows);
                 }
 
                 // 配置タイル番号を取得.
@@ -279,21 +276,21 @@ void MapChip::SetTileOffset(uint32_t x, uint32_t y)
 //-----------------------------------------------------------------------------
 void MapChip::SetScroll(int x, int y)
 {
-    assert(abs(x) <= m_DrawTileW);
-    assert(abs(y) <= m_DrawTileH);
-    m_ScrollX = x;
-    m_ScrollY = y;
+    m_ScrollX = Clamp(x, -m_DrawTileW, m_DrawTileW);
+    m_ScrollY = Clamp(y, -m_DrawTileH, m_DrawTileH);
 }
 
 //-----------------------------------------------------------------------------
 //      スクリーンサイズを設定します.
 //-----------------------------------------------------------------------------
-void MapChip::SetScreenSize(uint32_t w, uint32_t h)
+void MapChip::SetScreenSize(SpriteRenderer& renderer, uint32_t w, uint32_t h)
 {
     m_ScreenWidth  = w;
     m_ScreenHeight = h;
 
     UpdateDrawCount();
+
+    renderer.SetScreenSize(w, h);
 }
 
 //-----------------------------------------------------------------------------
@@ -562,36 +559,10 @@ bool MapChip::IsLayerVisible(uint32_t index) const
 //-----------------------------------------------------------------------------
 //      タイルマージンを設定します.
 //-----------------------------------------------------------------------------
-void MapChip::SetBlankMargin(int left, int right, int top, int bottom)
+void MapChip::SetBlankMargin(int x, int y)
 {
-    m_BlankMarginL = left;
-    m_BlankMarginR = right;
-    m_BlankMarginT = top;
-    m_BlankMarginB = bottom;
+    m_BlankMarginX = x;
+    m_BlankMarginY = y;
 }
-
-//-----------------------------------------------------------------------------
-//      左タイルマージンを取得します.
-//-----------------------------------------------------------------------------
-int MapChip::GetBlankMarginL() const
-{ return m_BlankMarginL; }
-
-//-----------------------------------------------------------------------------
-//      右タイルマージンを取得します.
-//-----------------------------------------------------------------------------
-int MapChip::GetBlankMarginR() const
-{ return m_BlankMarginR; }
-
-//-----------------------------------------------------------------------------
-//      上タイルマージンを取得します.
-//-----------------------------------------------------------------------------
-int MapChip::GetBlankMarginT() const
-{ return m_BlankMarginT; }
-
-//-----------------------------------------------------------------------------
-//      下タイルマージンを取得します.
-//-----------------------------------------------------------------------------
-int MapChip::GetBlankMarginB() const
-{ return m_BlankMarginB; }
 
 } // namespace asdx

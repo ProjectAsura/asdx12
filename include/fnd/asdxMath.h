@@ -502,6 +502,16 @@ inline constexpr T Pow2(T value) noexcept
 { return value * value; }
 
 //-----------------------------------------------------------------------------
+//! @brief      3乗値を求めます.
+//! 
+//! @param[in]      value   数値.
+//! @return     3乗値を返却します.
+//-----------------------------------------------------------------------------
+template<typename T>
+inline constexpr T Pow3(T value) noexcept
+{ return value * value * value; }
+
+//-----------------------------------------------------------------------------
 //! @brief      4乗値を求めます.
 //! 
 //! @param[in]      value   数値.
