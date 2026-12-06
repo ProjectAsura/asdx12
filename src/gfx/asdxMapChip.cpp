@@ -213,13 +213,13 @@ void MapChip::Draw(SpriteRenderer& renderer, D3D12_GPU_DESCRIPTOR_HANDLE sampler
                 int idX, idY;
                 if (m_Clamp)
                 {
-                    idX = asdx::Clamp<int>(x + m_TileOffsetX + tileOffset.x - m_BlankMarginX, 0, columns);
-                    idY = asdx::Clamp<int>(y + m_TileOffsetY + tileOffset.y - m_BlankMarginY, 0, rows);
+                    idX = asdx::Clamp<int>(x + m_TileOffsetX + tileOffset.x + m_RelativeTileOffsetX, 0, columns);
+                    idY = asdx::Clamp<int>(y + m_TileOffsetY + tileOffset.y + m_RelativeTileOffsetY, 0, rows);
                 }
                 else
                 {
-                    idX = asdx::Wrap<int>(x + m_TileOffsetX + tileOffset.x - m_BlankMarginX, 0, columns);
-                    idY = asdx::Wrap<int>(y + m_TileOffsetY + tileOffset.y - m_BlankMarginY, 0, rows);
+                    idX = asdx::Wrap<int>(x + m_TileOffsetX + tileOffset.x + m_RelativeTileOffsetX, 0, columns);
+                    idY = asdx::Wrap<int>(y + m_TileOffsetY + tileOffset.y + m_RelativeTileOffsetY, 0, rows);
                 }
 
                 // 配置タイル番号を取得.
@@ -247,8 +247,8 @@ void MapChip::Draw(SpriteRenderer& renderer, D3D12_GPU_DESCRIPTOR_HANDLE sampler
 
                 // スプライトを追加.
                 renderer.Add(
-                    x * m_DrawTileW + m_ScrollX + chipOffset.x,
-                    y * m_DrawTileH + m_ScrollY + chipOffset.y,
+                    x * m_DrawTileW + m_ScrollX + chipOffset.x + m_PixelOffsetX,
+                    y * m_DrawTileH + m_ScrollY + chipOffset.y + m_PixelOffsetY,
                     m_DrawTileW,
                     m_DrawTileH,
                     int(l),
@@ -557,12 +557,45 @@ bool MapChip::IsLayerVisible(uint32_t index) const
 }
 
 //-----------------------------------------------------------------------------
-//      タイルマージンを設定します.
+//      相対タイルオフセットを設定します.
 //-----------------------------------------------------------------------------
-void MapChip::SetBlankMargin(int x, int y)
+void MapChip::SetRelativeTileOffset(int x, int y)
 {
-    m_BlankMarginX = x;
-    m_BlankMarginY = y;
+    m_RelativeTileOffsetX = x;
+    m_RelativeTileOffsetY = y;
 }
+
+//-----------------------------------------------------------------------------
+//      X方向の相対タイルオフセットを取得します.
+//-----------------------------------------------------------------------------
+int MapChip::GetRelativeTileOffsetX() const
+{ return m_RelativeTileOffsetX; }
+
+//-----------------------------------------------------------------------------
+//      Y方向の相対タイルオフセットを取得します.
+//-----------------------------------------------------------------------------
+int  MapChip::GetRelativeTileOffsetY() const
+{ return m_RelativeTileOffsetY; }
+
+//-----------------------------------------------------------------------------
+//      ピクセルオフセットを設定します.
+//-----------------------------------------------------------------------------
+void MapChip::SetPixelOffset(int x, int y)
+{
+    m_PixelOffsetX = x;
+    m_PixelOffsetY = y;
+}
+
+//-----------------------------------------------------------------------------
+//      X方向のピクセルオフセットを取得します.
+//-----------------------------------------------------------------------------
+int MapChip::GetPixelOffsetX( ) const
+{ return m_PixelOffsetX; }
+
+//-----------------------------------------------------------------------------
+//      Y方向のピクセルオフセットを取得します.
+//-----------------------------------------------------------------------------
+int MapChip::GetPixelOffsetY( ) const
+{ return m_PixelOffsetY; }
 
 } // namespace asdx
