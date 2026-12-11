@@ -36,6 +36,7 @@ static constexpr uint32_t CURRENT_VERSION = 4u;     //!< 現在のバイナリ�
 ///////////////////////////////////////////////////////////////////////////////
 enum TILE_FLAG
 {
+    TILE_FLAG_NONE      = 0x0,
     TILE_FLAG_COLLISION = 0x1 << 0,   //!< 衝突判定あり.
     TILE_FLAG_EVENT     = 0x1 << 1,   //!< イベントあり.
     TILE_FLAG_DAMAGE    = 0x1 << 2,   //!< ダメージあり.
@@ -55,7 +56,8 @@ struct TileProp
     uint8_t HideBody     : 1 = 0;
     uint8_t SeaShip      : 1 = 0;
     uint8_t AirShip      : 1 = 0;
-    uint8_t Reserved     : 2 = 0;
+    uint8_t NoAirShip    : 1 = 0;
+    uint8_t NoSeaShip    : 1 = 0;
     uint8_t Prob             = 0;
 };
 
@@ -288,6 +290,14 @@ bool LoadMapData(const char* path, MapData& outData)
                     else if (_stricmp(name, "hide") == 0)
                     {
                         tp.HideBody = prop->BoolAttribute("value") ? 1 : 0;
+                    }
+                    else if (_stricmp(name, "no_airship") == 0)
+                    {
+                        tp.NoAirShip = prop->BoolAttribute("value") ? 1 : 0;
+                    }
+                    else if (_stricmp(name, "no_seaship") == 0)
+                    {
+                        tp.NoSeaShip = prop->BoolAttribute("value") ? 1 : 0;
                     }
 
                     t.Prop = tp;
@@ -552,23 +562,35 @@ bool MapChipConverter::Convert(const Desc& desc)
             const auto& tile = (*itr);
 
             uint8_t flags = 0;
-            if (tile.Prop.HasCollision)
-                flags |= TILE_FLAG_COLLISION;
+            // フラグを立てる
+            {
+                if (tile.Prop.HasCollision)
+                    flags |= TILE_FLAG_COLLISION;
 
-            if (tile.Prop.HasEvent)
-                flags |= TILE_FLAG_EVENT;
+                if (tile.Prop.HasEvent)
+                    flags |= TILE_FLAG_EVENT;
 
-            if (tile.Prop.HasDamage)
-                flags |= TILE_FLAG_DAMAGE;
+                if (tile.Prop.HasDamage)
+                    flags |= TILE_FLAG_DAMAGE;
 
-            if (tile.Prop.SeaShip)
-                flags |= TILE_FLAG_SEA_SHIP;
+                if (tile.Prop.SeaShip)
+                    flags |= TILE_FLAG_SEA_SHIP;
 
-            if (tile.Prop.AirShip)
-                flags |= TILE_FLAG_AIR_SHIP;
+                if (tile.Prop.AirShip)
+                    flags |= TILE_FLAG_AIR_SHIP;
 
-            if (tile.Prop.HideBody)
-                flags |= TILE_FLAG_HIDEBODY;
+                if (tile.Prop.HideBody)
+                    flags |= TILE_FLAG_HIDEBODY;
+            }
+
+            // フラグを落とす.
+            {
+                if (tile.Prop.NoAirShip)
+                    flags &= ~TILE_FLAG_AIR_SHIP;
+
+                if (tile.Prop.NoSeaShip)
+                    flags &= ~TILE_FLAG_SEA_SHIP;
+            }
 
             convProps[j].Flags |= flags;
             convProps[j].Prob = tile.Prop.Prob;
