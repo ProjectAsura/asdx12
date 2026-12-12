@@ -37,3 +37,6 @@
 [submodule "external/ImRing"]
 	path = external/ImRing
 	url = https://github.com/ProjectAsura/ImRing
+[submodule "external/OpenXLSX"]
+	path = external/OpenXLSX
+	url = https://codeberg.org/lars_uffmann/OpenXLSX.git

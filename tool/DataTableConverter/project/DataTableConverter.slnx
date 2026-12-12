@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="DataTableConverter.vcxproj" Id="8f5e0ac1-4b27-4038-9b1f-fb2e090be029" />
+</Solution>

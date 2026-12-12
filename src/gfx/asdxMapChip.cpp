@@ -206,9 +206,9 @@ void MapChip::Draw(SpriteRenderer& renderer, D3D12_GPU_DESCRIPTOR_HANDLE sampler
         const auto chipOffset = GetLayerChipOffset(l);
 
         // MEMO : -1だと範囲外がスクロール時に見えてしまうので，-2にしている.
-        for(int y = -2; y <= m_DrawRows; ++y)
+        for(int y = -2; y < m_DrawRows + 2; ++y)
         {
-            for(int x = -2; x <= m_DrawCols; ++x)
+            for(int x = -2; x < m_DrawCols + 2; ++x)
             {
                 // 行番号と列番号を算出.
                 int idX, idY;

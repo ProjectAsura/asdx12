@@ -258,6 +258,7 @@
     <ClCompile Include="..\src\gfx\asdxTexture.cpp" />
     <ClCompile Include="..\src\gfx\asdxTextureManager.cpp" />
     <ClCompile Include="..\src\gfx\asdxUpdateCommand.cpp" />
+    <ClCompile Include="..\src\res\asdxResDataTable.cpp" />
     <ClCompile Include="..\src\res\asdxResFont.cpp" />
     <ClCompile Include="..\src\res\asdxResHelper.cpp" />
     <ClCompile Include="..\src\res\asdxResMapChip.cpp" />
@@ -318,6 +319,7 @@
     <ClInclude Include="..\include\fnd\asdxStepTimer.h" />
     <ClInclude Include="..\include\fnd\asdxStopWatch.h" />
     <ClInclude Include="..\include\fnd\asdxString.h" />
+    <ClInclude Include="..\include\fnd\asdxStringPoolView.h" />
     <ClInclude Include="..\include\fnd\asdxStringView.h" />
     <ClInclude Include="..\include\fnd\asdxTablet.h" />
     <ClInclude Include="..\include\fnd\asdxThreadPool.h" />
@@ -380,6 +382,7 @@
     <ClInclude Include="..\include\gfx\asdxUpdateCommand.h" />
     <ClInclude Include="..\include\gfx\asdxMovie.h" />
     <ClInclude Include="..\include\res\asdxResBone.h" />
+    <ClInclude Include="..\include\res\asdxResDataTable.h" />
     <ClInclude Include="..\include\res\asdxResFont.h" />
     <ClInclude Include="..\include\res\asdxResHelper.h" />
     <ClInclude Include="..\include\res\asdxResMapChip.h" />
