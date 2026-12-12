@@ -76,9 +76,7 @@ public:
         data.push_back(static_cast<uint8_t>(value >> 32));
         data.push_back(static_cast<uint8_t>(value >> 40));
         data.push_back(static_cast<uint8_t>(value >> 48));
-        data.push_back(static_cast<uint8_t>(value >> 52));
         data.push_back(static_cast<uint8_t>(value >> 56));
-        data.push_back(static_cast<uint8_t>(value >> 60));
     }
 
     //-------------------------------------------------------------------------

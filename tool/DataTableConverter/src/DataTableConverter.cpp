@@ -4,6 +4,8 @@
 // Copyright(c) Project Asura. All right reserved.
 //-----------------------------------------------------------------------------
 
+#define NOMINMAX
+
 //-----------------------------------------------------------------------------
 // Includes
 //-----------------------------------------------------------------------------
@@ -16,6 +18,7 @@
 #include <filesystem>
 
 #include <OpenXLSX.hpp>
+
 
 #ifndef ELOG
 #define ELOG(x, ...) fprintf_s(stderr, "[File: %s, Line:%d] " x "\n", __FILE__, __LINE__, ##__VA_ARGS__)
@@ -30,19 +33,19 @@ using RecordBinary = std::vector<uint8_t>;
 ///////////////////////////////////////////////////////////////////////////////
 enum CellType
 {
-    BOOL,
-    SINT8,
-    SINT16,
-    SINT32,
-    SINT64,
-    UINT8,
-    UINT16,
-    UINT32,
-    UINT64,
-    FLOAT,
-    DOUBLE,
-    STRING,
-    VOID,
+    TYPE_BOOL,
+    TYPE_SINT8,
+    TYPE_SINT16,
+    TYPE_SINT32,
+    TYPE_SINT64,
+    TYPE_UINT8,
+    TYPE_UINT16,
+    TYPE_UINT32,
+    TYPE_UINT64,
+    TYPE_FLOAT,
+    TYPE_DOUBLE,
+    TYPE_STRING,
+    TYPE_VOID,
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -82,7 +85,7 @@ static const size_t kTypeStringCount[] = {
     8,  // uint64_t
     5,  // float
     6,  // double
-    12, // StringHandle
+    17, // asdx::StringHandle
 };
 
 } // namespace
@@ -136,66 +139,66 @@ bool DataTableConverter::Convert(const Desc& desc)
         auto label = sheet.cell(2, x+1).value().getString();
         auto types = sheet.cell(3, x+1).value().getString();
 
-        CellType cellType = CellType::SINT32;
+        CellType cellType = TYPE_VOID;
 
         if (types == "bool")
         {
-            cellType = CellType::BOOL;
+            cellType = TYPE_BOOL;
             rowPitch += sizeof(bool);
         }
         else if (types == "int8_t")
         {
-            cellType = CellType::SINT8;
+            cellType = TYPE_SINT8;
             rowPitch += sizeof(int8_t);
         }
         else if (types == "int16_t")
         {
-            cellType = CellType::SINT16;
+            cellType = TYPE_SINT16;
             rowPitch += sizeof(int16_t);
         }
         else if (types == "int32_t")
         {
-            cellType = CellType::SINT32;
+            cellType = TYPE_SINT32;
             rowPitch += sizeof(int32_t);
         }
         else if (types == "int64_t")
         {
-            cellType = CellType::SINT64;
+            cellType = TYPE_SINT64;
             rowPitch += sizeof(int64_t);
         }
         else if (types == "uint8_t")
         {
-            cellType = CellType::UINT8;
+            cellType = TYPE_UINT8;
             rowPitch += sizeof(uint8_t);
         }
         else if (types == "uint16_t")
         {
-            cellType = CellType::UINT16;
+            cellType = TYPE_UINT16;
             rowPitch += sizeof(uint16_t);
         }
         else if (types == "uint32_t")
         {
-            cellType = CellType::UINT32;
+            cellType = TYPE_UINT32;
             rowPitch += sizeof(uint32_t);
         }
         else if (types == "uint64_t")
         {
-            cellType = CellType::UINT64;
+            cellType = TYPE_UINT64;
             rowPitch += sizeof(uint64_t);
         }
         else if (types == "float")
         {
-            cellType = CellType::FLOAT;
+            cellType = TYPE_FLOAT;
             rowPitch += sizeof(float);
         }
         else if (types == "double")
         {
-            cellType = CellType::DOUBLE;
+            cellType = TYPE_DOUBLE;
             rowPitch += sizeof(double);
         }
         else if (types == "string")
         {
-            cellType = CellType::STRING;
+            cellType = TYPE_STRING;
             rowPitch += sizeof(size_t);
         }
 
@@ -218,8 +221,8 @@ bool DataTableConverter::Convert(const Desc& desc)
         code += "//-----------------------------------------------------------------------------\n";
         code += "#include <res/asdxResDataTable.h>\n";
         code += "\n\n";
-        code += "namespace DataTable {\n\n";
 
+        code += "#pragma pack(push, 1)\n";
         code += "struct " + dataTag + "\n";
         code += "{\n";
 
@@ -232,18 +235,18 @@ bool DataTableConverter::Convert(const Desc& desc)
             // データ型.
             switch(def.Type)
             {
-                case CellType::BOOL  : { code += "bool"; } break;
-                case CellType::SINT8 : { code += "int8_t"; } break;
-                case CellType::SINT16: { code += "int16_t"; } break;
-                case CellType::SINT32: { code += "int32_t"; } break;
-                case CellType::SINT64: { code += "int64_t"; } break;
-                case CellType::UINT8 : { code += "uint8_t"; } break;
-                case CellType::UINT16: { code += "uint16_t"; } break;
-                case CellType::UINT32: { code += "uint32_t"; } break;
-                case CellType::UINT64: { code += "uint64_t"; } break;
-                case CellType::FLOAT : { code += "float"; } break;
-                case CellType::DOUBLE: { code += "double"; } break;
-                case CellType::STRING: { code += "StringHandle"; } break;
+                case TYPE_BOOL  : { code += "bool"; } break;
+                case TYPE_SINT8 : { code += "int8_t"; } break;
+                case TYPE_SINT16: { code += "int16_t"; } break;
+                case TYPE_SINT32: { code += "int32_t"; } break;
+                case TYPE_SINT64: { code += "int64_t"; } break;
+                case TYPE_UINT8 : { code += "uint8_t"; } break;
+                case TYPE_UINT16: { code += "uint16_t"; } break;
+                case TYPE_UINT32: { code += "uint32_t"; } break;
+                case TYPE_UINT64: { code += "uint64_t"; } break;
+                case TYPE_FLOAT : { code += "float"; } break;
+                case TYPE_DOUBLE: { code += "double"; } break;
+                case TYPE_STRING: { code += "asdx::StringHandle"; } break;
                 default: { code += "void"; } break;
             }
 
@@ -261,6 +264,7 @@ bool DataTableConverter::Convert(const Desc& desc)
         }
 
         code += "};\n";
+        code += "#pragma pack(pop)\n";
         code += "\n";
 
         code += "} // namespace DataTable\n";
@@ -295,84 +299,84 @@ bool DataTableConverter::Convert(const Desc& desc)
 
             switch(def.Type)
             {
-            case CellType::BOOL:
+            case TYPE_BOOL:
                 {
                     auto val = cell.value().get<bool>();
                     writer.WriteBool(val);
                 }
                 break;
 
-            case CellType::SINT8:
+            case TYPE_SINT8:
                 {
                     auto val = cell.value().get<int8_t>();
                     writer.WriteInt8(val);
                 }
                 break;
 
-            case CellType::SINT16:
+            case TYPE_SINT16:
                 {
                     auto val = cell.value().get<int16_t>();
                     writer.WriteInt16(val);
                 }
                 break;
 
-            case CellType::SINT32:
+            case TYPE_SINT32:
                 {
                     auto val = cell.value().get<int32_t>();
                     writer.WriteInt32(val);
                 }
                 break;
 
-            case CellType::SINT64:
+            case TYPE_SINT64:
                 {
                     auto val = cell.value().get<int64_t>();
                     writer.WriteInt64(val);
                 }
                 break;
 
-            case CellType::UINT8:
+            case TYPE_UINT8:
                 {
                     auto val = cell.value().get<uint8_t>();
                     writer.WriteUInt8(val);
                 }
                 break;
 
-            case CellType::UINT16:
+            case TYPE_UINT16:
                 {
                     auto val = cell.value().get<uint16_t>();
                     writer.WriteUInt16(val);
                 }
                 break;
 
-            case CellType::UINT32:
+            case TYPE_UINT32:
                 {
                     auto val = cell.value().get<uint32_t>();
                     writer.WriteUInt32(val);
                 }
                 break;
 
-            case CellType::UINT64:
+            case TYPE_UINT64:
                 {
                     auto val = cell.value().get<uint64_t>();
                     writer.WriteUInt64(val);
                 }
                 break;
 
-            case CellType::FLOAT:
+            case TYPE_FLOAT:
                 {
                     auto val = cell.value().get<float>();
                     writer.WriteFloat(val);
                 }
                 break;
 
-            case CellType::DOUBLE:
+            case TYPE_DOUBLE:
                 {
                     auto val = cell.value().get<double>();
                     writer.WriteDouble(val);
                 }
                 break;
 
-            case CellType::STRING:
+            case TYPE_STRING:
                 {
                     auto val = cell.value().getString();
                     auto handle = pool.Add(val);
@@ -407,9 +411,9 @@ bool DataTableConverter::Convert(const Desc& desc)
         tableHeader.RowCount = rowCount;
         tableHeader.ColCount = colCount;
         tableHeader.RowPitch = uint32_t(rowPitch);
-        tableHeader.DefineOffset = sizeof(size_t) * 2;
-        tableHeader.RecordOffset = sizeof(size_t) + sizeof(CellDefine) * defines.size();
-        tableHeader.StringOffset = sizeof(CellDefine) * defines.size() + recordSize;
+        tableHeader.DefineOffset = sizeof(size_t) * 3;
+        tableHeader.RecordOffset = sizeof(size_t) * 2 + sizeof(CellDefine) * defines.size();
+        tableHeader.StringOffset = sizeof(size_t) * 1 + sizeof(CellDefine) * defines.size() + recordSize;
 
         // ヘッダ書き込み.
         fwrite(&tableHeader, sizeof(tableHeader), 1, fp);
