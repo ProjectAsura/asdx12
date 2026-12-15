@@ -123,6 +123,11 @@ bool DataTableConverter::Convert(const Desc& desc)
     auto rowCount = sheet.cell(1, 1).value().get<uint32_t>();
     auto colCount = sheet.cell(1, 2).value().get<uint32_t>();
 
+    if (rowCount == 0)
+        rowCount = sheet.rowCount();
+    if (colCount == 0)
+        colCount = sheet.columnCount();
+
     // データタグ名取得.
     auto dataTag = sheet.cell(1, 3).value().getString();
 
@@ -202,6 +207,10 @@ bool DataTableConverter::Convert(const Desc& desc)
         {
             cellType = TYPE_STRING;
             rowPitch += sizeof(size_t);
+        }
+        else
+        {
+            assert(false);
         }
 
         maxTypeStringCount = std::max(maxTypeStringCount, kTypeStringCount[cellType]);
@@ -303,93 +312,94 @@ bool DataTableConverter::Convert(const Desc& desc)
             // セルデータ取得.
             auto cell = sheet.cell(y+4, x+1);  // 実データは3行目以降.
 
-            // データが空でないことをチェック.
-            assert(cell.value().type() != OpenXLSX::XLValueType::Empty);
-
             const auto& def = defines[x];
+
+            // データが空でないことをチェック.
+            auto isEmpty = (cell.value().type() == OpenXLSX::XLValueType::Empty);
+
 
             switch(def.Type)
             {
             case TYPE_BOOL:
                 {
-                    auto val = cell.value().get<bool>();
+                    bool val = isEmpty ? false : cell.value().get<bool>();
                     writer.WriteBool(val);
                 }
                 break;
 
             case TYPE_SINT8:
                 {
-                    auto val = cell.value().get<int8_t>();
+                    int8_t val = isEmpty ? 0 : cell.value().get<int8_t>();
                     writer.WriteInt8(val);
                 }
                 break;
 
             case TYPE_SINT16:
                 {
-                    auto val = cell.value().get<int16_t>();
+                    int16_t val = isEmpty ? 0 : cell.value().get<int16_t>();
                     writer.WriteInt16(val);
                 }
                 break;
 
             case TYPE_SINT32:
                 {
-                    auto val = cell.value().get<int32_t>();
+                    int32_t val = isEmpty ? 0 : cell.value().get<int32_t>();
                     writer.WriteInt32(val);
                 }
                 break;
 
             case TYPE_SINT64:
                 {
-                    auto val = cell.value().get<int64_t>();
+                    int64_t val = isEmpty ? 0 : cell.value().get<int64_t>();
                     writer.WriteInt64(val);
                 }
                 break;
 
             case TYPE_UINT8:
                 {
-                    auto val = cell.value().get<uint8_t>();
+                    uint8_t val = isEmpty ? 0 : cell.value().get<uint8_t>();
                     writer.WriteUInt8(val);
                 }
                 break;
 
             case TYPE_UINT16:
                 {
-                    auto val = cell.value().get<uint16_t>();
+                    uint16_t val = isEmpty ? 0 : cell.value().get<uint16_t>();
                     writer.WriteUInt16(val);
                 }
                 break;
 
             case TYPE_UINT32:
                 {
-                    auto val = cell.value().get<uint32_t>();
+                    uint32_t val = isEmpty ? 0 : cell.value().get<uint32_t>();
                     writer.WriteUInt32(val);
                 }
                 break;
 
             case TYPE_UINT64:
                 {
-                    auto val = cell.value().get<uint64_t>();
+                    uint64_t val = isEmpty ? 0 : cell.value().get<uint64_t>();
                     writer.WriteUInt64(val);
                 }
                 break;
 
             case TYPE_FLOAT:
                 {
-                    auto val = cell.value().get<float>();
+                    float val = isEmpty ? 0.0f : cell.value().get<float>();
                     writer.WriteFloat(val);
                 }
                 break;
 
             case TYPE_DOUBLE:
                 {
-                    auto val = cell.value().get<double>();
+                    double val = isEmpty ? 0.0 : cell.value().get<double>();
                     writer.WriteDouble(val);
                 }
                 break;
 
             case TYPE_STRING:
                 {
-                    auto val = cell.value().getString();
+                    std::string val = isEmpty ? "" : cell.value().getString();
                     auto handle = pool.Add(val);
                     writer.WriteStringHandle(handle);
                 }
