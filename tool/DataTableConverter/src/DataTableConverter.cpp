@@ -140,6 +140,8 @@ bool DataTableConverter::Convert(const Desc& desc)
 
     size_t maxTypeStringCount = 0;
 
+    bool hasString = false;
+
     // セル定義取得.
     for(auto x=0u; x<colCount; ++x)
     {
@@ -207,6 +209,7 @@ bool DataTableConverter::Convert(const Desc& desc)
         {
             cellType = TYPE_STRING;
             rowPitch += sizeof(size_t);
+            hasString = true;
         }
         else
         {
@@ -280,12 +283,90 @@ bool DataTableConverter::Convert(const Desc& desc)
         code += "#pragma pack(pop)\r\n";
         code += "\r\n";
 
+        if (hasString)
+        {
+            code += "struct Resolved" + dataTag + "\r\n";
+            code += "{\r\n";
+
+            for(auto x=0u; x<colCount; ++x)
+            {
+                const auto& def = defines[x];
+                // インデント.
+                code += "    ";
+
+                // データ型.
+                switch(def.Type)
+                {
+                    case TYPE_BOOL  : { code += "bool"; } break;
+                    case TYPE_SINT8 : { code += "int8_t"; } break;
+                    case TYPE_SINT16: { code += "int16_t"; } break;
+                    case TYPE_SINT32: { code += "int32_t"; } break;
+                    case TYPE_SINT64: { code += "int64_t"; } break;
+                    case TYPE_UINT8 : { code += "uint8_t"; } break;
+                    case TYPE_UINT16: { code += "uint16_t"; } break;
+                    case TYPE_UINT32: { code += "uint32_t"; } break;
+                    case TYPE_UINT64: { code += "uint64_t"; } break;
+                    case TYPE_FLOAT : { code += "float"; } break;
+                    case TYPE_DOUBLE: { code += "double"; } break;
+                    case TYPE_STRING: { code += "asdx::StringView  "; } break;
+                    default: { code += "void"; } break;
+                }
+
+                auto typeCount = kTypeStringCount[def.Type];
+                auto space = (maxTypeStringCount + 1) - typeCount;
+                assert(space != 0);
+
+                for(auto s=0; s<space; ++s)
+                {
+                    code += " ";
+                }
+
+                code += pool.Get(def.Label);
+                code += ";\r\n";
+            }
+
+
+            code += "};\r\n";
+            code += "\r\n";
+        }
+
+
+
         code += "inline asdx::ArrayView<" + dataTag + "> Get" + dataTag + "Records(const asdx::ResDataTable& table)\r\n";
         code += "{ return table.GetRecordsAs<" + dataTag + ">(); }\r\n";
         code += "\r\n";
         code += "inline const " + dataTag + "& Get" + dataTag + "Record(const asdx::ResDataTable& table uint32_t index)\r\n";
         code += "{ return table.GetRecordAs<" + dataTag + ">(index); }\r\n";
         code += "\r\n";
+
+        if (hasString)
+        {
+            code += "inline Resolved" + dataTag + " GetResolved" + dataTag + "Record(const asdx::ResDataTable& table, uint32_t index)\r\n";
+            code += "{\r\n";
+
+            code += "    const " + dataTag + "& src = Get" + dataTag + "Record(table, index);\r\n";
+            code += "    Resolved" + dataTag + " dst = {};\r\n";
+
+            for(auto x=0u; x<colCount; ++x)
+            {
+                const auto& def = defines[x];
+                auto tag = std::string(pool.Get(def.Label));
+
+                if (def.Type == TYPE_STRING)
+                {
+                    code += "    dst." + tag + " = table.GetString(src." + tag + ");\r\n";
+                }
+                else
+                {
+                    code += "    dst." + tag + " = src." + tag + ";\r\n";
+                }
+            }
+
+            code += "    return dst;\r\n";
+
+            code += "}\r\n";
+            code += "\r\n";
+        }
 
         code += "} // namespace DataTable\r\n";
 
