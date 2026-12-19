@@ -55,10 +55,10 @@ void TaskManagerBase::Update(float deltaSec)
 //-----------------------------------------------------------------------------
 //      描画処理を行います.
 //-----------------------------------------------------------------------------
-void TaskManagerBase::Draw()
+void TaskManagerBase::Draw(void* pArgs)
 {
     for(auto& task : m_TaskList)
-        task.OnDraw();
+        task.OnDraw(pArgs);
 }
 
 //-----------------------------------------------------------------------------
