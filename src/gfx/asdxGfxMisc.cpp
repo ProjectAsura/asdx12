@@ -996,6 +996,46 @@ const char* ToShortString(D3D12_RESOURCE_STATES states)
     #undef STATE_STRING
 }
 
+//-----------------------------------------------------------------------------
+//      D3D_SHADER_MODELを文字列に変換します.
+//-----------------------------------------------------------------------------
+const char* ToString(D3D_SHADER_MODEL shaderModel)
+{
+    switch(shaderModel)
+    {
+        case D3D_SHADER_MODEL_NONE: { return "None"; }
+        case D3D_SHADER_MODEL_5_1 : { return "5.1"; }
+        case D3D_SHADER_MODEL_6_0 : { return "6.0"; }
+        case D3D_SHADER_MODEL_6_1 : { return "6.1"; }
+        case D3D_SHADER_MODEL_6_2 : { return "6.2"; }
+        case D3D_SHADER_MODEL_6_3 : { return "6.3"; }
+        case D3D_SHADER_MODEL_6_4 : { return "6.4"; }
+        case D3D_SHADER_MODEL_6_5 : { return "6.5"; }
+        case D3D_SHADER_MODEL_6_6 : { return "6.6"; }
+        case D3D_SHADER_MODEL_6_7 : { return "6.7"; }
+        case D3D_SHADER_MODEL_6_8 : { return "6.8"; }
+        case D3D_SHADER_MODEL_6_9 : { return "6.9"; }
+        //case D3D_SHADER_MODEL_6_10: { return "6.10"; }
+        default: { return "Unknown"; }
+    }
+}
+
+//-----------------------------------------------------------------------------
+//      D3D12_RAYTRACING_TIERを文字列に変換します.
+//-----------------------------------------------------------------------------
+const char* Tostring(D3D12_RAYTRACING_TIER tier)
+{
+    switch(tier)
+    {
+        case D3D12_RAYTRACING_TIER_NOT_SUPPORTED: { return "Not Supported."; }
+        case D3D12_RAYTRACING_TIER_1_0: { return "1.0"; }
+        case D3D12_RAYTRACING_TIER_1_1: { return "1.1"; }
+        case D3D12_RAYTRACING_TIER_1_2: { return "1.2"; }
+        //case D3D12_RAYTRACING_TIER_2_0: { return "2.0"; }
+        default : { return "Unknown"; }
+    }
+}
+
 
 } // namespace asdx
 

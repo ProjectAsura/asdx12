@@ -13,6 +13,7 @@
 #include <gfx/asdxDisposer.h>
 #include <gfx/asdxCommandList.h>
 #include <gfx/asdxDescriptorHeap.h>
+#include <gfx/asdxGfxMisc.h>
 #include <fnd/asdxList.h>
 #include <fnd/asdxSpinLock.h>
 #include <fnd/asdxRef.h>
@@ -326,7 +327,7 @@ public:
     //-------------------------------------------------------------------------
     //! @brief      DXRをサポートしているかどうか.
     //-------------------------------------------------------------------------
-    bool IsSupportDXR() const { return m_SupportDXR; }
+    bool IsSupportDXR() const { return m_DxrTier != D3D12_RAYTRACING_TIER_NOT_SUPPORTED; }
 
     //-------------------------------------------------------------------------
     //! @brief      DXR Tier を取得します.
@@ -358,6 +359,21 @@ public:
     //-------------------------------------------------------------------------
     const std::string& GetAdapterDescription( ) const { return m_AdapterDescription; }
 
+    //-------------------------------------------------------------------------
+    //! @brief      シェーダモデルを取得します.
+    //-------------------------------------------------------------------------
+    D3D_SHADER_MODEL GetShaderModel() const { return m_ShaderModel; }
+
+    //-------------------------------------------------------------------------
+    //! @brief      最大ウェイブ数を取得します.
+    //-------------------------------------------------------------------------
+    uint8_t GetMaxWaveSize() const { return m_MaxWaveSize; }
+
+    //-------------------------------------------------------------------------
+    //! @brief      最小ウェイブ数を取得します.
+    //-------------------------------------------------------------------------
+    uint8_t GetMinWaveSize() const { return m_MinWaveSize; }
+
 private:
     //=========================================================================
     // private variables.
@@ -383,12 +399,14 @@ private:
     VertexBuffer                    m_QuadVB;                   //!< フルスクリーン描画用三角形.
     RefPtr<D3D12MA::Allocator>      m_pAllocator;               //!< D3D12メモリアロケータ.
     D3D12_RAYTRACING_TIER           m_DxrTier               = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
-    bool                            m_SupportDXR            = false;    //!< DXRに対応しているかどうか.
     bool                            m_SupportGpuUploadHeap  = false;    //!< GPUアップロードヒープに対応しているかどうか.
     bool                            m_SupportUMA            = false;    //!< Unified Memory Architectureかどうか.
     uint32_t                        m_VendorId              = 0;        //!< ベンダーID.
     uint32_t                        m_DeviceId              = 0;        //!< デバイスID.
     std::string                     m_AdapterDescription;               //!< GPU名.
+    D3D_SHADER_MODEL                m_ShaderModel           = D3D_SHADER_MODEL_NONE;
+    uint8_t                         m_MaxWaveSize           = 0;
+    uint8_t                         m_MinWaveSize           = 0;
 
     //=========================================================================
     // private methods
@@ -512,6 +530,8 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
                     m_VendorId           = desc.VendorId;
                     m_DeviceId           = desc.DeviceId;
                     m_AdapterDescription = asdx::ToStringA(desc.Description);
+
+                    DLOG("Adapter : %s", m_AdapterDescription.c_str());
                 }
 
                 // 下記の処理は，ノートPCでRTX 3050 Laptopなどの場合に必ず失敗するので要注意!!
@@ -763,15 +783,39 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         m_QuadVB.Unmap();
     }
 
-    // DXRのサポートチェック.
-    m_SupportDXR = false;
-    m_DxrTier    = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
-    D3D12_FEATURE_DATA_D3D12_OPTIONS5 options = {};
-    auto hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options, sizeof(options));
+    HRESULT hr = S_OK;
+
+    // Shader Modelのチェック.
+    m_ShaderModel = D3D_SHADER_MODEL_NONE;
+    D3D12_FEATURE_DATA_SHADER_MODEL shaderModel = { D3D_HIGHEST_SHADER_MODEL };
+    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &shaderModel, sizeof(shaderModel));
     if (SUCCEEDED(hr))
     {
-        m_DxrTier    = options.RaytracingTier;
-        m_SupportDXR = (m_DxrTier != D3D12_RAYTRACING_TIER_NOT_SUPPORTED);
+        m_ShaderModel = shaderModel.HighestShaderModel;
+        DLOG("Shader Model : %s", ToString(m_ShaderModel));
+    }
+
+    // WaveSizeのチェック.
+    m_MaxWaveSize = 0;
+    m_MinWaveSize = 0;
+    D3D12_FEATURE_DATA_D3D12_OPTIONS1 options1 = {};
+    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS11, &options1, sizeof(options1));
+    if (SUCCEEDED(hr))
+    {
+        m_MaxWaveSize = uint8_t(options1.WaveLaneCountMax);
+        m_MinWaveSize = uint8_t(options1.WaveLaneCountMin);
+        DLOG("Max Wave Size : %u", m_MaxWaveSize);
+        DLOG("Min Wave Size : %u", m_MinWaveSize);
+    }
+
+    // DXRのサポートチェック.
+    m_DxrTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
+    D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5 = {};
+    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5));
+    if (SUCCEEDED(hr))
+    {
+        m_DxrTier = options5.RaytracingTier;
+        DLOG("RayTracing Tier : %s", ToString(m_DxrTier));
     }
 
     // GPUアップロードヒープのサポートチェック.
@@ -779,14 +823,20 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     D3D12_FEATURE_DATA_D3D12_OPTIONS16 options16 = {};
     hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &options16, sizeof(options16));
     if (SUCCEEDED(hr))
-    { m_SupportGpuUploadHeap = options16.GPUUploadHeapSupported; }
+    {
+        m_SupportGpuUploadHeap = options16.GPUUploadHeapSupported;
+        DLOG("GPU Upload Heap : %s", m_SupportGpuUploadHeap ? "Supported" : "Not Supported.");
+    }
 
     // ユニファイドメモリアーキテクチャかどうかチェック.
     m_SupportUMA = false;
     D3D12_FEATURE_DATA_ARCHITECTURE architecture = {};
     hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_ARCHITECTURE, &architecture, sizeof(architecture));
     if (SUCCEEDED(hr))
-    { m_SupportUMA = architecture.UMA; }
+    {
+        m_SupportUMA = architecture.UMA;
+        DLOG("UMA : %s", m_SupportUMA ? "true" : "false");
+    }
 
     // 正常終了.
     return true;
@@ -1100,5 +1150,23 @@ uint32_t GetGpuDeviceId()
 //-----------------------------------------------------------------------------
 const std::string& GetAdapterDescription()
 { return GraphicsSystem::Instance().GetAdapterDescription(); }
+
+//-----------------------------------------------------------------------------
+//      シェーダモデルを取得します.
+//-----------------------------------------------------------------------------
+D3D_SHADER_MODEL GetShaderModel()
+{ return GraphicsSystem::Instance().GetShaderModel(); }
+
+//-----------------------------------------------------------------------------
+//      最大ウェイブ数を取得します.
+//-----------------------------------------------------------------------------
+uint8_t GetMaxWaveSize() 
+{ return GraphicsSystem::Instance().GetMaxWaveSize(); }
+
+//-----------------------------------------------------------------------------
+//      最小ウェイブ数を取得します.
+//-----------------------------------------------------------------------------
+uint8_t GetMinWaveSize()
+{ return GraphicsSystem::Instance().GetMinWaveSize(); }
 
 } // namespace asdx

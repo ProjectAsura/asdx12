@@ -185,4 +185,19 @@ const char* ToShortString(D3D12_SRV_DIMENSION dimension);
 //-----------------------------------------------------------------------------
 const char* ToShortString(D3D12_UAV_DIMENSION dimension);
 
+//-----------------------------------------------------------------------------
+//! @brief      D3D_SHADER_MODELを文字列に変換します.
+//! 
+//! @param[in]      shaderModel     シェーダモデル.
+//-----------------------------------------------------------------------------
+const char* ToString(D3D_SHADER_MODEL shderModel);
+
+//-----------------------------------------------------------------------------
+//! @brief      D3D12_RAYTRACING_TIERを文字列に変換します.
+//! 
+//! @param[in]      tier        レイトレーシングティアー.
+//! @return     文字列を返却します.
+//-----------------------------------------------------------------------------
+const char* ToString(D3D12_RAYTRACING_TIER tier);
+
 } // namespace asdx
