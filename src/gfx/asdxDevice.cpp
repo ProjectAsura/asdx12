@@ -492,14 +492,14 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         auto hr = CreateDXGIFactory2( flags, IID_PPV_ARGS(factory.GetAddress()) );
         if ( FAILED(hr) )
         {
-            ELOG("Error : CreateDXGIFactory2() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : CreateDXGIFactory2() Failed. errcode = 0x%x", hr);
             return false;
         }
 
         hr = factory->QueryInterface(IID_PPV_ARGS(m_pFactory.GetAddress()));
         if ( FAILED(hr) )
         {
-            ELOG("Error : QueryInterface() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : QueryInterface() Failed. errcode = 0x%x", hr);
             return false;
         }
     }
@@ -531,7 +531,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
                     m_DeviceId           = desc.DeviceId;
                     m_AdapterDescription = asdx::ToStringA(desc.Description);
 
-                    DLOG("Adapter : %s", m_AdapterDescription.c_str());
+                    DLOGA("Adapter: %s", m_AdapterDescription.c_str());
                 }
 
                 // 下記の処理は，ノートPCでRTX 3050 Laptopなどの場合に必ず失敗するので要注意!!
@@ -555,7 +555,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         auto hr = D3D12CreateDevice( m_pAdapter.GetPtr(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.GetAddress()) );
         if (FAILED(hr))
         {
-            ELOG("Error : D3D12CreateDevice() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : D3D12CreateDevice() Failed. errcode = 0x%x", hr);
             return false;
         }
 
@@ -563,7 +563,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         hr = device->QueryInterface(IID_PPV_ARGS(m_pDevice.GetAddress()));
         if (FAILED(hr))
         {
-            ELOG("Error : QueryInterface() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : QueryInterface() Failed. errcode = 0x%x", hr);
             return false;
         }
 
@@ -666,7 +666,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         auto hr = D3D12MA::CreateAllocator(&desc, m_pAllocator.GetAddress());
         if (FAILED(hr))
         {
-            ELOG("Error : D3D12MA::CreateAllocator() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : D3D12MA::CreateAllocator() Failed. errcode = 0x%x", hr);
             return false;
         }
     }
@@ -679,7 +679,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
         if ( !m_HeapResource.Init(m_pDevice.GetPtr(), &desc ) )
         {
-            ELOG("Error : DescriptorHeap::Init() Failed.");
+            ELOGA("Error : DescriptorHeap::Init() Failed.");
             return false;
         }
     }
@@ -692,7 +692,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
         if ( !m_HeapSampler.Init(m_pDevice.GetPtr(), &desc ) )
         {
-            ELOG("Error : DescriptorHeap::Init() Failed");
+            ELOGA("Error : DescriptorHeap::Init() Failed");
             return false;
         }
     }
@@ -704,7 +704,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
         if ( !m_HeapRTV.Init(m_pDevice.GetPtr(), &desc ) )
         {
-            ELOG("Error : DescriptorHeap::Init() Failed.");
+            ELOGA("Error : DescriptorHeap::Init() Failed.");
             return false;
         }
     }
@@ -716,7 +716,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
         if ( !m_HeapDSV.Init(m_pDevice.GetPtr(), &desc ) )
         {
-            ELOG("Error : DescriptorHeap::Init() Failed");
+            ELOGA("Error : DescriptorHeap::Init() Failed");
             return false;
         }
     }
@@ -729,7 +729,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
         if ( !m_HeapResourceCpu.Init(m_pDevice.GetPtr(), &desc ) )
         {
-            ELOG("Error : DescriptorHeap::Init() Failed.");
+            ELOGA("Error : DescriptorHeap::Init() Failed.");
             return false;
         }
     }
@@ -739,7 +739,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         m_pDevice.GetPtr(), D3D12_COMMAND_LIST_TYPE_DIRECT, m_pGraphicsQueue.GetAddress());
     if (!ret)
     {
-        ELOG("Error : Queue::Create() Failed.");
+        ELOGA("Error : Queue::Create() Failed.");
         return false;
     }
 
@@ -748,7 +748,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         m_pDevice.GetPtr(), D3D12_COMMAND_LIST_TYPE_COMPUTE, m_pComputeQueue.GetAddress());
     if (!ret)
     {
-        ELOG("Error : Queue::Create() Failed.");
+        ELOGA("Error : Queue::Create() Failed.");
         return false;
     }
 
@@ -757,7 +757,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         m_pDevice.GetPtr(), D3D12_COMMAND_LIST_TYPE_COPY, m_pCopyQueue.GetAddress());
     if (!ret)
     {
-        ELOG("Error : Queue::Create() Failed.");
+        ELOGA("Error : Queue::Create() Failed.");
         return false;
     }
 
@@ -774,7 +774,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
 
         if (!m_QuadVB.Init(size, stride))
         {
-            ELOG("Error : VertexBuffer::Init() Failed.");
+            ELOGA("Error : VertexBuffer::Init() Failed.");
             return false;
         }
 
@@ -792,20 +792,20 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     if (SUCCEEDED(hr))
     {
         m_ShaderModel = shaderModel.HighestShaderModel;
-        DLOG("Shader Model : %s", ToString(m_ShaderModel));
+        DLOGA("Shader Model: %s", ToString(m_ShaderModel));
     }
 
     // WaveSizeのチェック.
     m_MaxWaveSize = 0;
     m_MinWaveSize = 0;
     D3D12_FEATURE_DATA_D3D12_OPTIONS1 options1 = {};
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS11, &options1, sizeof(options1));
+    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, &options1, sizeof(options1));
     if (SUCCEEDED(hr))
     {
         m_MaxWaveSize = uint8_t(options1.WaveLaneCountMax);
         m_MinWaveSize = uint8_t(options1.WaveLaneCountMin);
-        DLOG("Max Wave Size : %u", m_MaxWaveSize);
-        DLOG("Min Wave Size : %u", m_MinWaveSize);
+        DLOGA("Max Wave Size: %u", m_MaxWaveSize);
+        DLOGA("Min Wave Size: %u", m_MinWaveSize);
     }
 
     // DXRのサポートチェック.
@@ -815,7 +815,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     if (SUCCEEDED(hr))
     {
         m_DxrTier = options5.RaytracingTier;
-        DLOG("RayTracing Tier : %s", ToString(m_DxrTier));
+        DLOGA("RayTracing Tier: %s", ToString(m_DxrTier));
     }
 
     // GPUアップロードヒープのサポートチェック.
@@ -825,7 +825,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     if (SUCCEEDED(hr))
     {
         m_SupportGpuUploadHeap = options16.GPUUploadHeapSupported;
-        DLOG("GPU Upload Heap : %s", m_SupportGpuUploadHeap ? "Supported" : "Not Supported.");
+        DLOGA("GPU Upload Heap: %s", m_SupportGpuUploadHeap ? "Supported" : "Not Supported.");
     }
 
     // ユニファイドメモリアーキテクチャかどうかチェック.
@@ -835,7 +835,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     if (SUCCEEDED(hr))
     {
         m_SupportUMA = architecture.UMA;
-        DLOG("UMA : %s", m_SupportUMA ? "true" : "false");
+        DLOGA("UMA: %s", m_SupportUMA ? "true" : "false");
     }
 
     // 正常終了.

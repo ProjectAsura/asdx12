@@ -1814,7 +1814,9 @@ bool AccelerationStructure::Init
 
         DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleSRV);
         m_HolderSRV.Swap(holder);
-        pDevice->CreateShaderResourceView(m_Resource.GetPtr(), &viewDesc, m_HolderSRV.GetHandleCPU());
+
+        // バリデーションエラーメッセージによると RaytracingAccelarationStructure.Location からリソースは取得するから第1引数は nullptr でいいとのこと.
+        pDevice->CreateShaderResourceView(nullptr, &viewDesc, m_HolderSRV.GetHandleCPU());
     }
 
     // スクラッチバッファを遅延解放.

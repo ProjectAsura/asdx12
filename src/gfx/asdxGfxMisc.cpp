@@ -1023,7 +1023,7 @@ const char* ToString(D3D_SHADER_MODEL shaderModel)
 //-----------------------------------------------------------------------------
 //      D3D12_RAYTRACING_TIERを文字列に変換します.
 //-----------------------------------------------------------------------------
-const char* Tostring(D3D12_RAYTRACING_TIER tier)
+const char* ToString(D3D12_RAYTRACING_TIER tier)
 {
     switch(tier)
     {
