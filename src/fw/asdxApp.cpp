@@ -11,6 +11,7 @@
 #include <cassert>
 #include <fnd/asdxMacro.h>
 #include <fnd/asdxMath.h>
+#include <fnd/asdxMisc.h>
 #include <fnd/asdxLogger.h>
 #include <gfx/asdxCommandQueue.h>
 #include <gfx/asdxDred.h>
@@ -40,46 +41,6 @@ inline int ComputeIntersectionArea
     return asdx::Max(0, asdx::Min(ax2, bx2) - asdx::Max(ax1, bx1))
          * asdx::Max(0, asdx::Min(ay2, by2) - asdx::Max(ay1, by1));
 }
-
-//-----------------------------------------------------------------------------
-//      nullptrかどうかを考慮してdeleteします.
-//-----------------------------------------------------------------------------
-template<typename T>
-void SafeDelete(T*& ptr)
-{
-    if (ptr != nullptr)
-    {
-        delete ptr;
-        ptr = nullptr;
-    }
-}
-
-//-----------------------------------------------------------------------------
-//      nullptrかどうかを考慮してdelete[]します.
-//-----------------------------------------------------------------------------
-template<typename T>
-void SafeDeleteArray(T*& ptr)
-{
-    if (ptr != nullptr)
-    {
-        delete[] ptr;
-        ptr = nullptr;
-    }
-}
-
-//-----------------------------------------------------------------------------
-//      nullptrかどうかを考慮して解放処理を行います.
-//-----------------------------------------------------------------------------
-template<typename T>
-void SafeRelease(T*& ptr)
-{
-    if (ptr != nullptr)
-    {
-        ptr->Release();
-        ptr = nullptr;
-    }
-}
-
 //-----------------------------------------------------------------------------
 //      色度を変換した値を取得します.
 //-----------------------------------------------------------------------------

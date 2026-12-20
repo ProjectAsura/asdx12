@@ -397,4 +397,66 @@ inline index_t UpperBound(const T items[], index_t count, const U& key, Compare 
     return lhs;
 }
 
+//-----------------------------------------------------------------------------
+//! @brief      nullptr を考慮して delete を行います.
+//-----------------------------------------------------------------------------
+template<typename T>
+inline void SafeDelete(T*& ptr)
+{
+    if (ptr != nullptr)
+    {
+        delete ptr;
+        ptr = nullptr;
+    }
+}
+
+//-----------------------------------------------------------------------------
+//! @brief      nullptr を考慮して delete[] を行います.
+//-----------------------------------------------------------------------------
+template<typename T>
+inline void SafeDeleteArray(T*& ptr)
+{
+    if (ptr != nullptr)
+    {
+        delete[] ptr;
+        ptr = nullptr;
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// ScopedDelete class
+///////////////////////////////////////////////////////////////////////////////
+template<typename T>
+class ScopedDelete
+{
+public:
+    ScopedDelete(T*& ptr)
+    : m_Ptr(ptr)
+    { /* DO_NOTHING */ }
+    
+    ~ScopedDelete()
+    { SafeDelete(m_Ptr); }
+
+private:
+    T*&  m_Ptr;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+// ScopedDeleteArray class
+///////////////////////////////////////////////////////////////////////////////
+template<typename T>
+class ScopedDeleteArray
+{
+public:
+    ScopedDeleteArray(T*& ptr)
+    : m_Ptr(ptr) 
+    { /* DO_NOTHING */ }
+    
+    ~ScopedDeleteArray()
+    { SafeDeleteArray(m_Ptr); }
+
+private:
+    T*&  m_Ptr;
+};
+
 } // namespacec asdx
