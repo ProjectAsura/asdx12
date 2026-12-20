@@ -497,17 +497,65 @@ private:
     void Recreate();
 };
 
-
+//-----------------------------------------------------------------------------
+//! @brief      パイプラインステートウォッチャーの初期化処理を行います.
+//! 
+//! @param[in]      dir         監視ディレクトリリスト.
+//! @param[in]      includes    シェーダインクルードディレクトリリスト.
+//! @retval true    初期化に成功
+//! @retval false   初期化に失敗.
+//-----------------------------------------------------------------------------
 bool InitPipelineStateWatcher(const std::vector<std::string>& dirs, const std::vector<std::string>& includes);
+
+//-----------------------------------------------------------------------------
+//! @brief      パイプラインステートウォッチャーの終了処理を行います.
+//-----------------------------------------------------------------------------
 void TermPipelineStateWatcher();
 
+//-----------------------------------------------------------------------------
+//! @brief      SRVとしてディスクリプタレンジを初期化します.
+//-----------------------------------------------------------------------------
 void InitRangeAsSRV(D3D12_DESCRIPTOR_RANGE& range, UINT registerIndex, UINT count = 1, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      UAVとしてディスクリプタレンジを初期化します.
+//-----------------------------------------------------------------------------
 void InitRangeAsUAV(D3D12_DESCRIPTOR_RANGE& range, UINT registerIndex, UINT count = 1, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      32-bit 定数としてルートパラメータを初期化します.
+//-----------------------------------------------------------------------------
 void InitAsConstants(D3D12_ROOT_PARAMETER& param, UINT registerIndex, UINT count, D3D12_SHADER_VISIBILITY visibility, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      CBVとしてルートパラメータを初期化します.
+//-----------------------------------------------------------------------------
 void InitAsCBV(D3D12_ROOT_PARAMETER& param, UINT registerIndex, D3D12_SHADER_VISIBILITY visibility, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      SRVとしてルートパラメータを初期化します.
+//-----------------------------------------------------------------------------
 void InitAsSRV(D3D12_ROOT_PARAMETER& param, UINT registerIndex, D3D12_SHADER_VISIBILITY visibility, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      UAVとしてルートパラメータを初期化します.
+//-----------------------------------------------------------------------------
 void InitAsUAV(D3D12_ROOT_PARAMETER& param, UINT registerIndex, D3D12_SHADER_VISIBILITY visibility, UINT registerSpace = 0);
+
+//-----------------------------------------------------------------------------
+//! @brief      ディスクリプタテーブルとしてルートパラメータを初期化します.
+//-----------------------------------------------------------------------------
 void InitAsTable(D3D12_ROOT_PARAMETER& param, UINT count, const D3D12_DESCRIPTOR_RANGE* range, D3D12_SHADER_VISIBILITY visiblity);
+
+//-----------------------------------------------------------------------------
+//! @brief      ルートシグニチャを初期化します.
+//! 
+//! @param[in]      pDevice         デバイスです.
+//! @param[in]      pDesc           ルートシグニチャ設定です.
+//! @param[out]     ppRootSig       ルートシグニチャの格納先です.
+//! @retval true    初期化に成功.
+//! @retval false   初期化に失敗.
+//-----------------------------------------------------------------------------
 bool InitRootSignature(ID3D12Device* pDevice, const D3D12_ROOT_SIGNATURE_DESC* pDesc, ID3D12RootSignature** ppRootSig);
 
 } // namespace asdx
