@@ -25,8 +25,8 @@ namespace asdx {
 ///////////////////////////////////////////////////////////////////////////////
 struct ResMeshInstance
 {
-    uint64_t    Hash;       //!< インスタンス名ハッシュ.
-    Matrix4x3   Transform;  //!< 変換行列.
+    StringHandle    Hash;       //!< インスタンス名ハッシュ.
+    Matrix4x3       Transform;  //!< 変換行列.
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -44,7 +44,7 @@ struct ResMeshBatch
 struct ResModel
 {
     ArrayView<ResMesh>          Meshes;             //!< メッシュ情報.
-    ArrayView<uint64_t>         Materials;          //!< マテリアル名ハッシュ.
+    ArrayView<StringHandle>     Materials;          //!< マテリアル名ハッシュ.
     ArrayView<ResBone>          Bones;              //!< ボーン情報.
     ArrayView<ResMeshBatch>     Bathces;            //!< メッシュバッチ.
     ArrayView<ResHashString>    HashTable;          //!< 名前ハッシュテーブル.
@@ -174,7 +174,7 @@ public:
     //! @param[in]      hash        名前のハッシュ.
     //! @return     名前を返却します. 
     //-------------------------------------------------------------------------
-    StringView FindName(uint64_t hash) const;
+    StringView FindName(StringHandle hash) const;
 
 private:
     //=========================================================================

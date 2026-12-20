@@ -103,7 +103,7 @@ public:
     //! @param[in]      hash        クリップ名ハッシュ.
     //! @return     クリップを返却します.
     //-------------------------------------------------------------------------
-    const res::MotionClip* FindClip(uint64_t hash) const;
+    const res::MotionClip* FindClip(StringHandle hash) const;
 
     //-------------------------------------------------------------------------
     //! @brief      名前を検索します.
@@ -280,7 +280,7 @@ public:
     //! @return     モーショントラックを返却します.
     //! @note       トラック名はボーン名に対応し，ボーンアニメーションデータを返却します.
     //-------------------------------------------------------------------------
-    static const res::MotionTrack* FindTrack(const res::MotionClip* clip, uint64_t hash);
+    static const res::MotionTrack* FindTrack(const res::MotionClip* clip, StringHandle hash);
 };
 
 } // namespace asdx

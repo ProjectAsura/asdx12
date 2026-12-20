@@ -217,7 +217,7 @@ ResHashString ModelBinary::GetHashString(uint32_t index) const
 //-----------------------------------------------------------------------------
 //      名前を検索します.
 //-----------------------------------------------------------------------------
-StringView ModelBinary::FindName(uint64_t hash) const
+StringView ModelBinary::FindName(StringHandle hash) const
 {
     auto bin = res::GetModelBinary(m_Blob.data());
     assert(bin != nullptr);

@@ -17,7 +17,18 @@
 #include <BinaryWriter.h>
 #include <filesystem>
 
+#ifdef _MSC_VER
+    #pragma warning(push)
+    #pragma warning(disable : 4244)
+    #pragma warning(disable : 4267)
+#endif // _MSC_VER
+
 #include <OpenXLSX.hpp>
+
+#ifdef _MSC_VER
+    #pragma warning(pop)
+#endif
+
 
 
 #ifndef ELOG
@@ -65,9 +76,9 @@ struct DataTable
     uint32_t    RowCount;           //!< 行数.
     uint32_t    ColCount;           //!< 列数.
     uint32_t    RowPitch;           //!< 1行あたりのデータサイズ.
-    size_t      DefineOffset;       //!< セルデータ定義へのオフセット.
-    size_t      RecordOffset;       //!< レコードデータへのオフセット.
-    size_t      StringOffset;       //!< 文字列データへのオフセット.
+    uint64_t    DefineOffset;       //!< セルデータ定義へのオフセット.
+    uint64_t    RecordOffset;       //!< レコードデータへのオフセット.
+    uint64_t    StringOffset;       //!< 文字列データへのオフセット.
     // Defines      : セルの定義
     // Records      : レコードデータ.
     // String Pool  : 文字列.

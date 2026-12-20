@@ -264,7 +264,7 @@ const res::MotionClip* MotionBinary::FindClip(const char* name) const
 //-----------------------------------------------------------------------------
 //      クリップを検索します.
 //-----------------------------------------------------------------------------
-const res::MotionClip* MotionBinary::FindClip(uint64_t hash) const
+const res::MotionClip* MotionBinary::FindClip(StringHandle hash) const
 {
     if (m_Blob.empty())
         return nullptr;
@@ -454,7 +454,7 @@ const res::MotionTrack* MotionClipProxy::FindTrack(const res::MotionClip* clip, 
 //-----------------------------------------------------------------------------
 //      モーショントラックを検索します.
 //-----------------------------------------------------------------------------
-const res::MotionTrack* MotionClipProxy::FindTrack(const res::MotionClip* clip, uint64_t hash)
+const res::MotionTrack* MotionClipProxy::FindTrack(const res::MotionClip* clip, StringHandle hash)
 {
     assert(clip != nullptr);
     return clip->Tracks()->LookupByKey(hash);

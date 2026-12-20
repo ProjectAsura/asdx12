@@ -10,6 +10,7 @@
 //-----------------------------------------------------------------------------
 #include <fnd/asdxMath.h>
 #include <fnd/asdxArrayView.h>
+#include <fnd/asdxStringView.h>
 
 
 namespace asdx {
@@ -19,7 +20,7 @@ namespace asdx {
 ///////////////////////////////////////////////////////////////////////////////
 struct ResMesh
 {
-    uint64_t            Hash;           //!< メッシュ名のハッシュ値.
+    StringHandle        Hash;           //!< メッシュ名のハッシュ値.
     uint32_t            MaterialId;     //!< マテリアルID.
     ArrayView<Vector3>  Positions;      //!< 位置座標.
     ArrayView<Vector3>  Normals;        //!< 法線ベクトル.

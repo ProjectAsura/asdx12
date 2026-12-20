@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <fnd/asdxMath.h>
 #include <fnd/asdxArrayView.h>
+#include <fnd/asdxStringView.h>
 
 
 namespace asdx {
@@ -26,7 +27,7 @@ using BoneId = int32_t;
 ///////////////////////////////////////////////////////////////////////////////
 struct ResBone
 {
-    uint64_t            Hash;           //!< ボーン名のハッシュ.
+    StringHandle        Hash;           //!< ボーン名のハッシュ.
     BoneId              Parent;         //!< 親ボーンID. (親がいない場合は -1).
     Matrix4x3           BindPose;       //!< バインドポーズ行列.
     Matrix4x3           InvBindPose;    //!< 逆バインドポーズ行列.
