@@ -6531,6 +6531,7 @@ inline Vector3 DecodeTangentByDiamond(const Vector3& normal, float diamond)
     return dt.x * t1 + dt.y * t2;
 }
 
+
 //-----------------------------------------------------------------------------
 //      Hammersleyサンプルを行います.
 //-----------------------------------------------------------------------------
@@ -6544,7 +6545,65 @@ inline Vector2 Hammersley(uint32_t i, uint32_t numSamples)
     bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);
     float result = float(bits) * 2.3283064365386963e-10f; // / 0x100000000
 
-    return Vector2(float(i)/float(numSamples), result );
+    return Vector2(float(i) / float(numSamples), result);
+}
+
+//-----------------------------------------------------------------------------
+//      Radical Inverse Function of Sobol.
+//-----------------------------------------------------------------------------
+inline double Sobol(uint32_t i, uint32_t r)
+{
+    // [Kollig 2002] Thomas Kollig, Alexander Keller
+    // "Efficient Multidimensional Sampling",
+    // Eurographics 2002, Vol.21, No.3.
+    // Section 7. Appendix: Algorithms.
+
+    for(uint32_t v = 1 << 31; i; i >> 1, v ^= v >> 1)
+    {
+        if (i & 1)
+        { r ^= v; }
+    }
+
+    return (double)r / (double)0x100000000LL;
+}
+
+//-----------------------------------------------------------------------------
+//      Sobolサンプルを行います.
+//-----------------------------------------------------------------------------
+inline Vector2 Sobol(uint32_t index)
+{
+    auto x = Sobol(index + 1, 2);
+    auto y = Sobol(index + 1, 3);
+    return Vector2(float(x), float(y));
+}
+
+//-----------------------------------------------------------------------------
+//      Radical Inverse Function of Larcher and Pillichshammer
+//-----------------------------------------------------------------------------
+inline double LarcherPillichshammer(uint32_t i, uint32_t r)
+{
+    // [Kollig 2002] Thomas Kollig, Alexander Keller
+    // "Efficient Multidimensional Sampling",
+    // Eurographics 2002, Vol.21, No.3.
+    // Section 7. Appendix: Algorithms.
+
+    for(uint32_t v = 1 << 31; i; i >>= 1, v |= v >> 1)
+    {
+        if (i & 1)
+        { r ^= v; }
+    }
+
+    return (double)r / (double)0x100000000LL;
+}
+
+//-----------------------------------------------------------------------------
+//      Larchar-Pillishshammerサンプルを行います.
+//-----------------------------------------------------------------------------
+inline Vector2 LarcherPillischshammer(uint32_t index)
+{
+    auto x = LarcherPillichshammer(index + 1, 2);
+    auto y = LarcherPillichshammer(index + 1, 3);
+    return Vector2(float(x), float(y));
 }
 
 //-----------------------------------------------------------------------------
