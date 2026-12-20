@@ -804,7 +804,7 @@ ByteAddressBuffer::~ByteAddressBuffer()
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, bool dynamic)
+bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, uint8_t options, bool dynamic)
 {
     auto rest = size % 4;
     if ( rest != 0 )
@@ -896,136 +896,55 @@ bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, bool dy
         }
     }
 
+    auto count = bufferSize / 4ull;
+
+    if (!!(options & BUFFER_OPTION_SRV))
+    {
+        auto handleSRV = GetResourceDescriptorHeap()->Alloc(1);
+        if (!handleSRV.IsValid())
+        {
+            ELOGA("Error : DescriptorHeap::Alloc()");
+            return false;
+        }
+
+        D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+        viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+        viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+        viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+        viewDesc.Buffer.FirstElement        = 0;
+        viewDesc.Buffer.NumElements         = UINT(count);
+        viewDesc.Buffer.StructureByteStride = 0;
+        viewDesc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_RAW;
+
+        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleSRV);
+        m_HolderSRV.Swap(holder);
+        pDevice->CreateShaderResourceView(m_Resource.GetPtr(), &viewDesc, m_HolderSRV.GetHandleCPU());
+    }
+
+    if (!!(options & BUFFER_OPTION_UAV))
+    {
+        auto handleUAV = GetResourceDescriptorHeap()->Alloc(1);
+        if (!handleUAV.IsValid())
+        {
+            ELOGA("Error : DescriptorHeap::Alloc()");
+            return false;
+        }
+
+        D3D12_UNORDERED_ACCESS_VIEW_DESC viewDesc = {};
+        viewDesc.Format                         = DXGI_FORMAT_UNKNOWN;
+        viewDesc.ViewDimension                  = D3D12_UAV_DIMENSION_BUFFER;
+        viewDesc.Buffer.FirstElement            = 0;
+        viewDesc.Buffer.NumElements             = UINT(count);
+        viewDesc.Buffer.StructureByteStride     = 0;
+        viewDesc.Buffer.CounterOffsetInBytes    = 0;
+        viewDesc.Buffer.Flags                   = D3D12_BUFFER_UAV_FLAG_RAW;
+
+        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleUAV);
+        m_HolderUAV.Swap(holder);
+        pDevice->CreateUnorderedAccessView(m_Resource.GetPtr(), nullptr, &viewDesc, m_HolderUAV.GetHandleCPU());
+    }
+
     m_State = state;
-
-    return true;
-}
-
-//-----------------------------------------------------------------------------
-//      初期化処理を行います.
-//-----------------------------------------------------------------------------
-bool ByteAddressBuffer::Init
-(
-    ID3D12GraphicsCommandList*  pCmdList,
-    uint64_t                    size,
-    const void*                 pInitData,
-    bool                        dynamic
-)
-{
-    if (IsSupportGpuUploadHeap())
-    {
-        auto rest = size % 4;
-        if ( rest != 0 )
-        {
-            ELOG( "Error : ByteAddressBuffer must be 4 byte alignment., (size %% 4) = %u", rest );
-            return false;
-        }
-
-        auto pDevice = GetD3D12Device();
-
-        if (pDevice == nullptr || size == 0)
-        {
-            ELOG("Error : Invalid Argument.");
-            return false;
-        }
-
-        // 4 byte アライメントにする.
-        auto bufferSize = RoundUp(size, 4llu);
-
-        D3D12_HEAP_PROPERTIES prop = {};
-        prop.Type                   = D3D12_HEAP_TYPE_GPU_UPLOAD;
-        prop.CPUPageProperty        = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-        prop.MemoryPoolPreference   = D3D12_MEMORY_POOL_UNKNOWN;
-        prop.VisibleNodeMask        = 1;
-        prop.CreationNodeMask       = 1;
-
-        D3D12_RESOURCE_DESC desc = {};
-        desc.Dimension          = D3D12_RESOURCE_DIMENSION_BUFFER;
-        desc.Width              = bufferSize;
-        desc.Height             = 1;
-        desc.DepthOrArraySize   = 1;
-        desc.Format             = DXGI_FORMAT_UNKNOWN;
-        desc.MipLevels          = 1;
-        desc.SampleDesc.Count   = 1;
-        desc.SampleDesc.Quality = 0;
-        desc.Layout             = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-        desc.Flags              = D3D12_RESOURCE_FLAG_NONE;
-
-        auto flags = D3D12_HEAP_FLAG_NONE;
-
-        auto allocator = GetD3D12MA();
-        if (allocator != nullptr)
-        {
-            D3D12MA::ALLOCATION_DESC allocDesc = {};
-            allocDesc.HeapType = D3D12_HEAP_TYPE_DEFAULT;
-
-            D3D12MA::Allocation* pAllocation = nullptr;
-
-            auto hr = allocator->CreateResource(
-                &allocDesc,
-                &desc,
-                D3D12_RESOURCE_STATE_COMMON,
-                nullptr,
-                &pAllocation,
-                IID_PPV_ARGS(m_Resource.GetAddress()));
-            if (FAILED(hr))
-            {
-                ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
-                return false;
-            }
-
-            m_HolderAlloc.Attach(pAllocation);
-        }
-        else
-        {
-            auto hr = pDevice->CreateCommittedResource(
-                &prop,
-                flags,
-                &desc,
-                D3D12_RESOURCE_STATE_COMMON,
-                nullptr,
-                IID_PPV_ARGS(m_Resource.GetAddress()));
-            if (FAILED(hr))
-            {
-                ELOG("Error : ID3D12Device::CreateCommittedResource() Failed. errcode = 0x%x", hr);
-                return false;
-            }
-        }
-
-        {
-            uint8_t* ptr = nullptr;
-            auto hr = m_Resource->Map(0, nullptr, reinterpret_cast<void**>(&ptr));
-            if (FAILED(hr))
-            {
-                ELOG("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
-                return false;
-            }
-
-            memcpy(ptr, pInitData, size);
-            m_Resource->Unmap(0, nullptr);
-        }
-
-        m_State = D3D12_RESOURCE_STATE_COMMON;
-
-        return true;
-    }
-
-    if (!Init(size, D3D12_RESOURCE_STATE_COMMON, dynamic))
-    { return false; }
-
-    UpdateBuffer(pCmdList, m_Resource.GetPtr(), pInitData);
-
-    {
-        D3D12_RESOURCE_BARRIER barrier = {};
-        barrier.Type                    = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-        barrier.Transition.pResource    = m_Resource.GetPtr();
-        barrier.Transition.StateBefore  = D3D12_RESOURCE_STATE_COPY_DEST;
-        barrier.Transition.StateAfter   = D3D12_RESOURCE_STATE_GENERIC_READ;
-        barrier.Transition.Subresource  = 0;
-
-        pCmdList->ResourceBarrier(1, &barrier);
-    }
-    m_State = D3D12_RESOURCE_STATE_GENERIC_READ;
 
     return true;
 }
@@ -1086,6 +1005,42 @@ D3D12_GPU_VIRTUAL_ADDRESS ByteAddressBuffer::GetGpuAddress() const
     { result = m_Resource->GetGPUVirtualAddress(); }
     return result;
 }
+
+//-----------------------------------------------------------------------------
+//      SRV用CPUディスクリプタハンドルを取得します.
+//-----------------------------------------------------------------------------
+D3D12_CPU_DESCRIPTOR_HANDLE ByteAddressBuffer::GetCpuHandleSRV() const
+{ return m_HolderSRV.GetHandleCPU(); }
+
+//-----------------------------------------------------------------------------
+//      SRV用GPUディスクリプタハンドルを取得します.
+//-----------------------------------------------------------------------------
+D3D12_GPU_DESCRIPTOR_HANDLE ByteAddressBuffer::GetGpuHandleSRV() const
+{ return m_HolderSRV.GetHandleGPU(); }
+
+//-----------------------------------------------------------------------------
+//      SRV用バインドレスインデックスを取得します.
+//-----------------------------------------------------------------------------
+uint32_t ByteAddressBuffer::GetBindlessIndexSRV() const
+{ return m_HolderSRV.GetIndex(); }
+
+//-----------------------------------------------------------------------------
+//      UAV用CPUディスクリプタハンドルを取得します.
+//-----------------------------------------------------------------------------
+D3D12_CPU_DESCRIPTOR_HANDLE ByteAddressBuffer::GetCpuHandleUAV() const
+{ return m_HolderUAV.GetHandleCPU(); }
+
+//-----------------------------------------------------------------------------
+//      UAV用GPUディスクリプタハンドルを取得します.
+//-----------------------------------------------------------------------------
+D3D12_GPU_DESCRIPTOR_HANDLE ByteAddressBuffer::GetGpuHandleUAV() const
+{ return m_HolderUAV.GetHandleGPU(); }
+
+//-----------------------------------------------------------------------------
+//      UAV用バインドレスインデックスを取得します.
+//-----------------------------------------------------------------------------
+uint32_t ByteAddressBuffer::GetBindlessIndexUAV() const
+{ return m_HolderUAV.GetIndex(); }
 
 //-----------------------------------------------------------------------------
 //      UAVバリアを設定します.

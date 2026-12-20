@@ -12,7 +12,9 @@
 #include <gfx/asdxUpdateCommand.h>
 #include <gfx/asdxDevice.h>
 #include <gfx/asdxScopedMarker.h>
+#include <gfx/asdxAllocationHolder.h>
 #include <res/asdxResTexture.h>
+#include <D3D12MemAlloc.h>
 
 
 namespace asdx {
@@ -106,17 +108,45 @@ void UpdateSubResources
     };
 
     ID3D12Resource* pSrcResource = nullptr;
-    auto hr = device->CreateCommittedResource(
-        &props,
-        D3D12_HEAP_FLAG_NONE,
-        &uploadDesc,
-        D3D12_RESOURCE_STATE_GENERIC_READ,
-        nullptr,
-        IID_PPV_ARGS(&pSrcResource));
-    if (FAILED(hr))
+    AllocationHolder allocHolder;
+
+    auto pAllocator = GetD3D12MA();
+    if (pAllocator != nullptr)
     {
-        ELOG("Error : ID3D12Device::CreateCommitedResource() Failed. errcode = 0x%x", hr);
-        return;
+        D3D12MA::ALLOCATION_DESC allocDesc = {};
+        allocDesc.HeapType = D3D12_HEAP_TYPE_UPLOAD;
+
+        D3D12MA::Allocation* pAllocation = nullptr;
+
+        auto hr = pAllocator->CreateResource(
+            &allocDesc,
+            &uploadDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,
+            &pAllocation,
+            IID_PPV_ARGS(&pSrcResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
+            return;
+        }
+
+        allocHolder.Attach(pAllocation);
+    }
+    else
+    {
+        auto hr = device->CreateCommittedResource(
+            &props,
+            D3D12_HEAP_FLAG_NONE,
+            &uploadDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,
+            IID_PPV_ARGS(&pSrcResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : ID3D12Device::CreateCommitedResource() Failed. errcode = 0x%x", hr);
+            return;
+        }
     }
 
     // コマンドを生成.
@@ -136,10 +166,10 @@ void UpdateSubResources
             &dstDesc, subResourceOffset, count, 0, layouts.data(), rows.data(), rowSizeInBytes.data(), &requiredSize);
 
         BYTE* pData = nullptr;
-        hr = pSrcResource->Map(0, nullptr, reinterpret_cast<void**>(&pData));
+        auto hr = pSrcResource->Map(0, nullptr, reinterpret_cast<void**>(&pData));
         if (FAILED(hr))
         {
-            ELOG("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
             pSrcResource->Release();
             return;
         }
@@ -258,17 +288,43 @@ void UpdateTexture
     };
 
     ID3D12Resource* pSrcResource = nullptr;
-    auto hr = device->CreateCommittedResource(
-        &props,
-        D3D12_HEAP_FLAG_NONE,
-        &uploadDesc,
-        D3D12_RESOURCE_STATE_GENERIC_READ,
-        nullptr,
-        IID_PPV_ARGS(&pSrcResource));
-    if (FAILED(hr))
+    AllocationHolder allocHolder;
+    
+    auto pAllocator = GetD3D12MA();
+    if (pAllocator != nullptr)
     {
-        ELOG("Error : ID3D12Device::CreateCommitedResource() Failed. errcode = 0x%x", hr);
-        return;
+        D3D12MA::ALLOCATION_DESC allocDesc = {};
+        allocDesc.HeapType = D3D12_HEAP_TYPE_UPLOAD;
+
+        D3D12MA::Allocation* pAllocation = nullptr;
+
+        auto hr = pAllocator->CreateResource(
+            &allocDesc,
+            &uploadDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,
+            &pAllocation,
+            IID_PPV_ARGS(&pSrcResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
+            return;
+        }
+    }
+    else
+    {
+        auto hr = device->CreateCommittedResource(
+            &props,
+            D3D12_HEAP_FLAG_NONE,
+            &uploadDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,
+            IID_PPV_ARGS(&pSrcResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : ID3D12Device::CreateCommitedResource() Failed. errcode = 0x%x", hr);
+            return;
+        }
     }
 
     // コマンドを生成.
@@ -288,10 +344,10 @@ void UpdateTexture
             &dstDesc, 0, count, 0, layouts.data(), rows.data(), rowSizeInBytes.data(), &requiredSize);
 
         BYTE* pData = nullptr;
-        hr = pSrcResource->Map(0, nullptr, reinterpret_cast<void**>(&pData));
+        auto hr = pSrcResource->Map(0, nullptr, reinterpret_cast<void**>(&pData));
         if (FAILED(hr))
         {
-            ELOG("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
+            ELOGA("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
             pSrcResource->Release();
             return;
         }
