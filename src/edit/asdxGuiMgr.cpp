@@ -16,17 +16,26 @@
 #include <fnd/asdxPath.h>
 #include <gfx/asdxDevice.h>
 #include <res/asdxResTexture.h>
+
 #include <imgui.h>
 #include <imgui_internal.h>
 
 //-----------------------------------------------------------------------------
 // Source Code Link
 //-----------------------------------------------------------------------------
+
+#if _MSC_VER
+#pragma warning(push)
+#pragma warning(disable: 4819)
+#endif
 // ImGui.
 #include "../../external/imgui/imgui.cpp"
 #include "../../external/imgui/imgui_draw.cpp"
 #include "../../external/imgui/imgui_widgets.cpp"
 #include "../../external/imgui/imgui_tables.cpp"
+#if _MSC_VER
+#pragma warning(pop)
+#endif
 
 // ImGuizmo
 #include "../../external/ImGuizmo/ImGuizmo.cpp"
@@ -63,7 +72,7 @@ struct alignas(256) TransformBuffer
 //-----------------------------------------------------------------------------
 //      クリップボードテキストを取得します.
 //-----------------------------------------------------------------------------
-const char* GetClipboardText(void*)
+const char* GetClipboardText(ImGuiContext*)
 {
     static char* buf_local = NULL;
     if (buf_local)
@@ -90,7 +99,7 @@ const char* GetClipboardText(void*)
 //-----------------------------------------------------------------------------
 //      クリップボードテキストを設定します.
 //-----------------------------------------------------------------------------
-void SetClipboardText(void*, const char* text)
+void SetClipboardText(ImGuiContext*, const char* text)
 {
     if (!OpenClipboard(NULL))
         return;
@@ -507,8 +516,10 @@ bool GuiMgr::Init
     }
 
     {
-        io.SetClipboardTextFn   = SetClipboardText;
-        io.GetClipboardTextFn   = GetClipboardText;
+        auto& platformIO = ImGui::GetPlatformIO();
+        platformIO.Platform_SetClipboardTextFn   = SetClipboardText;
+        platformIO.Platform_GetClipboardTextFn   = GetClipboardText;
+      
         io.DisplaySize.x        = float(width);
         io.DisplaySize.y        = float(height);
 
