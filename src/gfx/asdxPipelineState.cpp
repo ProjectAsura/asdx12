@@ -19,6 +19,7 @@
 #include <gfx/asdxDevice.h>
 #include <gfx/asdxShaderCompiler.h>
 #include <edit/asdxFileWatcher.h>
+#include <D3D12MemAlloc.h>
 
 
 // ヘッダにあるとバグの原因となるので，ソース側に定義.
@@ -273,17 +274,11 @@ bool CreateShaderTable
 (
     ID3D12Device*           pDevice,
     std::vector<void*>      shaderIdentifiers,
-    ID3D12Resource**        ppResource
+    ID3D12Resource**        ppResource,
+    asdx::AllocationHolder& holderAlloc
 )
 {
-    auto isGpuUploadHeap = false;
-
-    D3D12_FEATURE_DATA_D3D12_OPTIONS16 options16 = {};
-    if (SUCCEEDED(pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &options16, sizeof(options16))))
-    {
-        if (options16.GPUUploadHeapSupported)
-        { isGpuUploadHeap = true; }
-    }
+    auto isGpuUploadHeap = asdx::IsSupportGpuUploadHeap();
 
     auto recordSize = asdx::RoundUp<uint32_t>(
         uint32_t(D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES),
@@ -311,21 +306,47 @@ bool CreateShaderTable
     desc.Layout             = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     desc.Flags              = D3D12_RESOURCE_FLAG_NONE;
 
-    auto hr = pDevice->CreateCommittedResource(
-        &props,
-        D3D12_HEAP_FLAG_NONE,
-        &desc,
-        D3D12_RESOURCE_STATE_COMMON,
-        nullptr,
-        IID_PPV_ARGS(ppResource));
-    if (FAILED(hr))
+    auto pAllocator = asdx::GetD3D12MA();
+    if (pAllocator != nullptr)
     {
-        ELOGA("Error : ID3D12Device::CreateCommittedResource() Failed. errcode = 0x%x", hr);
-        return false;
+        D3D12MA::ALLOCATION_DESC allocDesc = {};
+        allocDesc.HeapType = props.Type;
+
+        D3D12MA::Allocation* pAllocation = nullptr;
+
+        auto hr = pAllocator->CreateResource(
+            &allocDesc,
+            &desc,
+            D3D12_RESOURCE_STATE_COMMON,
+            nullptr,
+            &pAllocation,
+            IID_PPV_ARGS(ppResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : D3D12MA::CreateResource() Failed. errcode = 0x%x", hr);
+            return false;
+        }
+
+        holderAlloc.Attach(pAllocation);
+    }
+    else
+    {
+        auto hr = pDevice->CreateCommittedResource(
+            &props,
+            D3D12_HEAP_FLAG_NONE,
+            &desc,
+            D3D12_RESOURCE_STATE_COMMON,
+            nullptr,
+            IID_PPV_ARGS(ppResource));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : ID3D12Device::CreateCommittedResource() Failed. errcode = 0x%x", hr);
+            return false;
+        }
     }
 
     uint8_t* ptr = nullptr;
-    hr = (*ppResource)->Map(0, nullptr, reinterpret_cast<void**>(&ptr));
+    auto hr = (*ppResource)->Map(0, nullptr, reinterpret_cast<void**>(&ptr));
     if (FAILED(hr))
     {
         ELOG("Error : ID3D12Resource::Map() Failed. errcode = 0x%x", hr);
@@ -460,7 +481,7 @@ void GraphicsPipelineState::OnReload(const std::string& fullPath)
     if (m_VS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "vs_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "vs_6_8", binary))
         {
             m_VS.Blob = std::move(binary);
             ReplaceCode(m_VS, m_Desc.VS);
@@ -470,7 +491,7 @@ void GraphicsPipelineState::OnReload(const std::string& fullPath)
     if (m_PS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ps_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ps_6_8", binary))
         {
             m_PS.Blob = std::move(binary);
             ReplaceCode(m_PS, m_Desc.PS);
@@ -480,7 +501,7 @@ void GraphicsPipelineState::OnReload(const std::string& fullPath)
     if (m_HS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "hs_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "hs_6_8", binary))
         {
             m_HS.Blob = std::move(binary);
             ReplaceCode(m_HS, m_Desc.HS);
@@ -490,7 +511,7 @@ void GraphicsPipelineState::OnReload(const std::string& fullPath)
     if (m_DS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ds_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ds_6_8", binary))
         {
             m_DS.Blob = std::move(binary);
             ReplaceCode(m_DS, m_Desc.DS);
@@ -500,7 +521,7 @@ void GraphicsPipelineState::OnReload(const std::string& fullPath)
     if (m_GS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "gs_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "gs_6_8", binary))
         {
             m_GS.Blob = std::move(binary);
             ReplaceCode(m_GS, m_Desc.GS);
@@ -519,7 +540,7 @@ void GraphicsPipelineState::ForceReload()
     if (!m_VS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_VS.Path.c_str(), g_Includes, "main", "vs_6_6", binary))
+        if (CompileFromFileA(m_VS.Path.c_str(), g_Includes, "main", "vs_6_8", binary))
         {
             m_VS.Blob = std::move(binary);
             ReplaceCode(m_VS, m_Desc.VS);
@@ -529,7 +550,7 @@ void GraphicsPipelineState::ForceReload()
     if (!m_PS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_PS.Path.c_str(), g_Includes, "main", "ps_6_6", binary))
+        if (CompileFromFileA(m_PS.Path.c_str(), g_Includes, "main", "ps_6_8", binary))
         {
             m_PS.Blob = std::move(binary);
             ReplaceCode(m_PS, m_Desc.PS);
@@ -539,7 +560,7 @@ void GraphicsPipelineState::ForceReload()
     if (!m_HS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_HS.Path.c_str(), g_Includes, "main", "hs_6_6", binary))
+        if (CompileFromFileA(m_HS.Path.c_str(), g_Includes, "main", "hs_6_8", binary))
         {
             m_HS.Blob = std::move(binary);
             ReplaceCode(m_HS, m_Desc.HS);
@@ -549,7 +570,7 @@ void GraphicsPipelineState::ForceReload()
     if (!m_DS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_DS.Path.c_str(), g_Includes, "main", "ds_6_6", binary))
+        if (CompileFromFileA(m_DS.Path.c_str(), g_Includes, "main", "ds_6_8", binary))
         {
             m_DS.Blob = std::move(binary);
             ReplaceCode(m_DS, m_Desc.DS);
@@ -559,7 +580,7 @@ void GraphicsPipelineState::ForceReload()
     if (!m_GS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_GS.Path.c_str(), g_Includes, "main", "gs_6_6", binary))
+        if (CompileFromFileA(m_GS.Path.c_str(), g_Includes, "main", "gs_6_8", binary))
         {
             m_GS.Blob = std::move(binary);
             ReplaceCode(m_GS, m_Desc.GS);
@@ -690,7 +711,7 @@ void ComputePipelineState::OnReload(const std::string& fullPath)
     if (m_CS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "cs_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "cs_6_8", binary))
         {
             m_CS.Blob = std::move(binary);
             ReplaceCode(m_CS, m_Desc.CS);
@@ -708,7 +729,7 @@ void ComputePipelineState::ForceReload()
         return;
 
     std::vector<uint8_t> binary;
-    if (CompileFromFileA(m_CS.Path.c_str(), g_Includes, "main", "cs_6_6", binary))
+    if (CompileFromFileA(m_CS.Path.c_str(), g_Includes, "main", "cs_6_8", binary))
     {
         m_CS.Blob = std::move(binary);
         ReplaceCode(m_CS, m_Desc.CS);
@@ -871,7 +892,7 @@ void MeshShaderPipelineState::OnReload(const std::string& fullPath)
     if (m_AS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "as_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "as_6_8", binary))
         {
             m_AS.Blob = std::move(binary);
             ReplaceCode(m_AS, m_Desc.AS);
@@ -881,7 +902,7 @@ void MeshShaderPipelineState::OnReload(const std::string& fullPath)
     if (m_MS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ms_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ms_6_8", binary))
         {
             m_MS.Blob = std::move(binary);
             ReplaceCode(m_MS, m_Desc.MS);
@@ -891,7 +912,7 @@ void MeshShaderPipelineState::OnReload(const std::string& fullPath)
     if (m_PS.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ps_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "main", "ps_6_8", binary))
         {
             m_PS.Blob = std::move(binary);
             ReplaceCode(m_PS, m_Desc.PS);
@@ -910,7 +931,7 @@ void MeshShaderPipelineState::ForceReload()
     if (!m_AS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_AS.Path.c_str(), g_Includes, "main", "as_6_6", binary))
+        if (CompileFromFileA(m_AS.Path.c_str(), g_Includes, "main", "as_6_8", binary))
         {
             m_AS.Blob = std::move(binary);
             ReplaceCode(m_AS, m_Desc.AS);
@@ -920,7 +941,7 @@ void MeshShaderPipelineState::ForceReload()
     if (!m_MS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_MS.Path.c_str(), g_Includes, "main", "ms_6_6", binary))
+        if (CompileFromFileA(m_MS.Path.c_str(), g_Includes, "main", "ms_6_8", binary))
         {
             m_MS.Blob = std::move(binary);
             ReplaceCode(m_MS, m_Desc.MS);
@@ -930,7 +951,7 @@ void MeshShaderPipelineState::ForceReload()
     if (!m_PS.Path.empty())
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(m_PS.Path.c_str(), g_Includes, "main", "ps_6_6", binary))
+        if (CompileFromFileA(m_PS.Path.c_str(), g_Includes, "main", "ps_6_8", binary))
         {
             m_PS.Blob = std::move(binary);
             ReplaceCode(m_PS, m_Desc.PS);
@@ -1005,28 +1026,32 @@ void RayTracingPipelineState::State::Reset()
 
     // レイ生成テーブルを遅延解放.
     {
-        auto item = RayGenTable.Detach();
+        auto item = RayGenTable.Resource.Detach();
         Dispose(item);
     }
 
     // ミステーブルを遅延解放.
     {
-        auto item = MissTable.Detach();
+        auto item = MissTable.Resource.Detach();
         Dispose(item);
     }
 
     // ヒットグループを遅延解放.
     {
-        auto item = HitGroupTable.Detach();
+        auto item = HitGroupTable.Resource.Detach();
         Dispose(item);
     }
+
+    RayGenTable.HolderAlloc  .Reset();
+    MissTable.HolderAlloc    .Reset();
+    HitGroupTable.HolderAlloc.Reset();
 }
 
 //-----------------------------------------------------------------------------
 //      有効かどうかチェックします.
 //-----------------------------------------------------------------------------
 bool RayTracingPipelineState::State::IsValid() const
-{ return (Object.GetPtr() != nullptr) && (RayGenTable.GetPtr() != nullptr); }
+{ return (Object.GetPtr() != nullptr) && (RayGenTable.Resource.GetPtr() != nullptr); }
 
 //-----------------------------------------------------------------------------
 //      コンストラクタです.
@@ -1153,7 +1178,8 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            m_State.RayGenTable.GetAddress()))
+            m_State.RayGenTable.Resource.GetAddress(),
+            m_State.RayGenTable.HolderAlloc))
         {
             ELOG("Error : RayGeneration Table Init Failed.");
             return false;
@@ -1172,7 +1198,8 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            m_State.MissTable.GetAddress()))
+            m_State.MissTable.Resource.GetAddress(),
+            m_State.MissTable.HolderAlloc))
         {
             ELOG("Error : Miss Shader Table Init Failed.");
             return false;
@@ -1191,7 +1218,8 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            m_State.HitGroupTable.GetAddress()))
+            m_State.HitGroupTable.Resource.GetAddress(),
+            m_State.HitGroupTable.HolderAlloc))
         {
             ELOG("Error : HitGroup Table Init Failed.");
             return false;
@@ -1238,15 +1266,15 @@ void RayTracingPipelineState::DispatchRays
     auto state = (m_ReloadState.IsValid()) ? &m_ReloadState : &m_State;
 
     D3D12_DISPATCH_RAYS_DESC desc = {};
-    desc.RayGenerationShaderRecord.StartAddress = state->RayGenTable->GetGPUVirtualAddress();
-    desc.RayGenerationShaderRecord.SizeInBytes  = state->RayGenTable->GetDesc().Width;
+    desc.RayGenerationShaderRecord.StartAddress = state->RayGenTable.Resource->GetGPUVirtualAddress();
+    desc.RayGenerationShaderRecord.SizeInBytes  = state->RayGenTable.Resource->GetDesc().Width;
 
-    desc.MissShaderTable.StartAddress   = state->MissTable->GetGPUVirtualAddress();
-    desc.MissShaderTable.SizeInBytes    = state->MissTable->GetDesc().Width;
+    desc.MissShaderTable.StartAddress   = state->MissTable.Resource->GetGPUVirtualAddress();
+    desc.MissShaderTable.SizeInBytes    = state->MissTable.Resource->GetDesc().Width;
     desc.MissShaderTable.StrideInBytes  = recordSize;
 
-    desc.HitGroupTable.StartAddress     = state->HitGroupTable->GetGPUVirtualAddress();
-    desc.HitGroupTable.SizeInBytes      = state->HitGroupTable->GetDesc().Width;
+    desc.HitGroupTable.StartAddress     = state->HitGroupTable.Resource->GetGPUVirtualAddress();
+    desc.HitGroupTable.SizeInBytes      = state->HitGroupTable.Resource->GetDesc().Width;
     desc.HitGroupTable.StrideInBytes    = recordSize;
 
     desc.Width  = width;
@@ -1274,7 +1302,7 @@ void RayTracingPipelineState::OnReload(const std::string& fullPath)
     if (m_Lib.Path == fullPath)
     {
         std::vector<uint8_t> binary;
-        if (CompileFromFileA(fullPath.c_str(), g_Includes, "", "lib_6_6", binary))
+        if (CompileFromFileA(fullPath.c_str(), g_Includes, "", "lib_6_8", binary))
         {
             m_Lib.Blob = std::move(binary);
             ReplaceCode(m_Lib, m_Desc.Shader);
@@ -1292,7 +1320,7 @@ void RayTracingPipelineState::ForceReload()
         return;
 
     std::vector<uint8_t> binary;
-    if (CompileFromFileA(m_Lib.Path.c_str(), g_Includes, "", "lib_6_6", binary))
+    if (CompileFromFileA(m_Lib.Path.c_str(), g_Includes, "", "lib_6_8", binary))
     {
         m_Lib.Blob = std::move(binary);
         ReplaceCode(m_Lib, m_Desc.Shader);
@@ -1409,7 +1437,8 @@ void RayTracingPipelineState::Recreate()
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            state.RayGenTable.GetAddress()))
+            state.RayGenTable.Resource.GetAddress(),
+            state.RayGenTable.HolderAlloc))
         {
             ELOG("Error : RayGeneration Table Init Failed.");
         }
@@ -1427,7 +1456,8 @@ void RayTracingPipelineState::Recreate()
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            state.MissTable.GetAddress()))
+            state.MissTable.Resource.GetAddress(),
+            state.MissTable.HolderAlloc))
         {
             ELOG("Error : Miss Shader Table Init Failed.");
         }
@@ -1445,7 +1475,8 @@ void RayTracingPipelineState::Recreate()
         if (!CreateShaderTable(
             pDevice,
             shaderIdentifers,
-            state.HitGroupTable.GetAddress()))
+            state.HitGroupTable.Resource.GetAddress(),
+            state.HitGroupTable.HolderAlloc))
         {
             ELOG("Error : HitGroup Table Init Failed.");
         }

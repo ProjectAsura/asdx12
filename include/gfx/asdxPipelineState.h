@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 #include <fnd/asdxRef.h>
+#include <gfx/asdxAllocationHolder.h>
 
 
 #if defined(DEBUG) || defined(_DEBUG)
@@ -463,16 +464,24 @@ public:
 
 private:
     ///////////////////////////////////////////////////////////////////////////
+    // UploadBuffer structure
+    ///////////////////////////////////////////////////////////////////////////
+    struct UploadBuffer
+    {
+        RefPtr<ID3D12Resource>  Resource;
+        AllocationHolder        HolderAlloc;
+    };
+
+    ///////////////////////////////////////////////////////////////////////////
     // State structure
     ///////////////////////////////////////////////////////////////////////////
     struct State
     {
         RefPtr<ID3D12StateObject>           Object;
         RefPtr<ID3D12StateObjectProperties> Props;
-        RefPtr<ID3D12Resource>              RayGenTable;
-        RefPtr<ID3D12Resource>              MissTable;
-        RefPtr<ID3D12Resource>              HitGroupTable;
-
+        UploadBuffer                        RayGenTable;
+        UploadBuffer                        MissTable;
+        UploadBuffer                        HitGroupTable;
         void Reset();
 
         bool IsValid() const;
