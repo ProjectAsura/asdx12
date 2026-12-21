@@ -863,6 +863,31 @@ void GraphicsSystem::Term()
 
     m_HeapResourceCpu.Term();
 
+#if defined(DEBUG) || defined(_DEBUG)
+    if (m_pAllocator.GetPtr() != nullptr)
+    {
+        D3D12MA::Budget local    = {};
+        D3D12MA::Budget nonLocal = {};
+        m_pAllocator->GetBudget(&local, &nonLocal);
+
+        if (local.Stats.AllocationCount != 0 || nonLocal.Stats.AllocationCount != 0)
+        {
+            ELOGA("Error : D3D12 Memory Allocator Leak Detected.");
+            ELOGA("   Local     LeakCount : %u", local.Stats.AllocationCount);
+            ELOGA("   Non-Local LeakCount : %u", nonLocal.Stats.AllocationCount);
+
+            wchar_t* statsString = nullptr;
+            m_pAllocator->BuildStatsString(&statsString, TRUE);
+
+            // Json 形式でログ表示.
+            fwprintf_s(stdout, L"%ls", statsString);
+            OutputDebugStringW(statsString);
+
+            m_pAllocator->FreeStatsString(statsString);
+        }
+    }
+#endif
+
     m_pAllocator.Reset();
 
     m_pOutput   .Reset();

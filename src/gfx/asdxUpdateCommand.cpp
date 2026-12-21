@@ -310,6 +310,8 @@ void UpdateTexture
             ELOGA("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return;
         }
+
+        allocHolder.Attach(pAllocation);
     }
     else
     {

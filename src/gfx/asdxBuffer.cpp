@@ -908,7 +908,7 @@ bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, uint8_t
         }
 
         D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
-        viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+        viewDesc.Format                     = DXGI_FORMAT_R32_TYPELESS;
         viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
         viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
         viewDesc.Buffer.FirstElement        = 0;
@@ -931,7 +931,7 @@ bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, uint8_t
         }
 
         D3D12_UNORDERED_ACCESS_VIEW_DESC viewDesc = {};
-        viewDesc.Format                         = DXGI_FORMAT_UNKNOWN;
+        viewDesc.Format                         = DXGI_FORMAT_R32_TYPELESS;
         viewDesc.ViewDimension                  = D3D12_UAV_DIMENSION_BUFFER;
         viewDesc.Buffer.FirstElement            = 0;
         viewDesc.Buffer.NumElements             = UINT(count);
@@ -957,6 +957,9 @@ void ByteAddressBuffer::Term()
     auto resource = m_Resource.Detach();
     Dispose(resource);
     m_HolderAlloc.Reset();
+
+    m_HolderSRV.Reset();
+    m_HolderUAV.Reset();
 }
 
 //-----------------------------------------------------------------------------

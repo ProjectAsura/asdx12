@@ -78,4 +78,13 @@ D3D12MA::Allocation* AllocationHolder::Detach()
 D3D12MA::Allocation* AllocationHolder::GetPtr() const
 { return m_Allocation; }
 
+//-----------------------------------------------------------------------------
+//      デバッグ名を設定します.
+//-----------------------------------------------------------------------------
+void AllocationHolder::SetName(const wchar_t* name)
+{
+    if (m_Allocation != nullptr)
+    { m_Allocation->SetName(name); }
+}
+
 } // namespace asdx

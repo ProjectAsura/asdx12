@@ -337,7 +337,6 @@ bool GuiMgr::Init
         res.SubResources        = ArrayView(&subRes, 1);
         res.Pixels              = ArrayView(pPixels, subRes.SlicePitch);
 
-
         if (!Texture::Create(pCmdList, res, &m_FontTexture))
         {
             ELOG("Error : Texture::Init() Failed.");
@@ -358,7 +357,7 @@ bool GuiMgr::Init
         range.RegisterSpace                     = 0;
         range.OffsetInDescriptorsFromTableStart = 0;
  
-        D3D12_ROOT_PARAMETER params[2];
+        D3D12_ROOT_PARAMETER params[2] = {};
         params[0].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV;
         params[0].ShaderVisibility          = D3D12_SHADER_VISIBILITY_VERTEX;
         params[0].Descriptor.ShaderRegister = 0;
