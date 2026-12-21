@@ -36,7 +36,7 @@ struct TestTask : public asdx::TaskBase
         elapsedSec += deltaSec;
     }
 
-    void OnDraw() override
+    void OnDraw(void*) override
     {
         drawCount++;
     }
@@ -104,7 +104,7 @@ TEST(BlockTaskManagerTest, TaskLifecycle)
     ASSERT_NE(second, nullptr);
 
     manager.Update(0.25f);
-    manager.Draw();
+    manager.Draw(nullptr);
     EXPECT_EQ(first->updateCount, 1u);
     EXPECT_EQ(first->drawCount, 1u);
     EXPECT_FLOAT_EQ(first->elapsedSec, 0.25f);

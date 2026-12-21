@@ -34,6 +34,7 @@ TEST(MiscTest, Utf8StringPrimitives)
 {
     const char8_t source[] = u8"asura";
     EXPECT_EQ(asdx::u8len(source), 5);
+    EXPECT_EQ(asdx::u8len(u8""), 0);
     EXPECT_EQ(asdx::u8len(nullptr), 0);
 
     char8_t copied[8] = {};
@@ -118,13 +119,13 @@ TEST(MiscTest, BinarySearch)
 TEST(MiscTest, Utf8StringOperations)
 {
     const std::u8string input = u8"A\\B";
-    EXPECT_EQ(asdx::ToSlash(input), u8"A/B");
-    EXPECT_EQ(asdx::Replace(u8"a-b-b", u8"b", u8"x"), u8"a-x-x");
-    EXPECT_EQ(asdx::ToLowerUTF8(u8"AbC"), u8"abc");
+    EXPECT_TRUE(asdx::ToSlash(input) == u8"A/B");
+    EXPECT_TRUE(asdx::Replace(u8"a-b-b", u8"b", u8"x") == u8"a-x-x");
+    EXPECT_TRUE(asdx::ToLowerUTF8(u8"AbC") == u8"abc");
 
     const auto values = asdx::Split(u8"one,two", u8',');
     ASSERT_EQ(values.size(), 2);
-    EXPECT_EQ(values[0], u8"one");
-    EXPECT_EQ(values[1], u8"two");
+    EXPECT_TRUE(values[0] == u8"one");
+    EXPECT_TRUE(values[1] == u8"two");
 }
 #endif

@@ -13,6 +13,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <cassert>
+#include <queue>
 #include <fnd/asdxThreadPool.h>
 
 
@@ -73,34 +74,14 @@ public:
     { delete this; }
 
     //-------------------------------------------------------------------------
-    //! @brief      ジョブを追加します.
+    //! @brief      タスクを追加します.
     //-------------------------------------------------------------------------
-    void Push(IExecutable* executable) override
+    void Push(Task task) override
     {
-        assert(executable != nullptr);
-
         // ブロック.
         {
             std::unique_lock<std::mutex> locker(m_Mutex);
-            m_Queue.push(executable);
-        }
-
-        m_Condtion.notify_all();
-    }
-
-    //-------------------------------------------------------------------------
-    //! @brief      ジョブを追加します.
-    //-------------------------------------------------------------------------
-    void Push(uint32_t count, IExecutable** executables) override
-    {
-        assert(count > 0);
-        assert(executables != nullptr);
-
-        // ブロック.
-        {
-            std::unique_lock<std::mutex> locker(m_Mutex);
-            for(auto i=0u; i<count; ++i)
-            { m_Queue.push(executables[i]); }
+            m_Queue.push(task);
         }
 
         m_Condtion.notify_all();
@@ -122,7 +103,7 @@ private:
     //=========================================================================
     bool                        m_RequestTerminate = false;
     uint32_t                    m_ActiveCount = 0;
-    asdx::Queue<IExecutable>    m_Queue;
+    std::queue<Task>            m_Queue;
     std::mutex                  m_Mutex;
     std::condition_variable     m_Condtion;
     std::vector<std::thread>    m_Threads;
@@ -131,7 +112,7 @@ private:
     {
         while(true)
         {
-            IExecutable* executable = nullptr;
+            Task task = {};
             {
                 std::unique_lock<std::mutex> locker(m_Mutex);
                 while(m_Queue.empty())
@@ -142,12 +123,12 @@ private:
                     m_Condtion.wait(locker);
                 }
 
-                executable = m_Queue.pop();
-                assert(executable != nullptr);
+                task = m_Queue.front();
+                m_Queue.pop();
                 ++m_ActiveCount;
             }
 
-            executable->Execute();
+            task();
 
             {
                 std::unique_lock<std::mutex> locker(m_Mutex);

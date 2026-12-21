@@ -8,104 +8,68 @@
 // Includes
 //-----------------------------------------------------------------------------
 #include <fnd/asdxRelativePtr.h>
-#include <cstdio>
+
+#include <cstdint>
+#include <cstring>
 
 
 struct TestData
 {
-    uint32_t                    IntCount;
-    uint32_t                    FloatCount;
-    asdx::RelativePtr<int>      IntValues;
-    asdx::RelativePtr<float>    FloatValues;
+    uint32_t            IntCount;
+    uint32_t            FloatCount;
+    asdx::RelativePtr   IntValues;
+    asdx::RelativePtr   FloatValues;
 };
 
-struct RelativePtrObject
+struct SerializedTestData
 {
-    int Value;
+    TestData    Header;
+    int         IntValues[4];
+    float       FloatValues[4];
 };
 
-struct RelativePtrOperatorData
+TEST(RelativePtrTest, RelativeArrayAccess)
 {
-    asdx::RelativePtr<RelativePtrObject> Object;
-    RelativePtrObject                    Target;
-};
+    SerializedTestData data = {};
+    data.Header.IntCount = 4;
+    data.Header.FloatCount = 4;
 
-TEST(RelativePtrTest, Basic)
-{
-    // テストデータ作成.
-    {
-        TestData data = {};
-        data.IntCount   = 4;
-        data.FloatCount = 4;
-        data.IntValues  .SetOffset(sizeof(uint32_t) * 2);
-        data.FloatValues.SetOffset(sizeof(uint32_t) + sizeof(int) * data.IntCount);
+    const int intValues[] = { 1, 2, 3, 4 };
+    const float floatValues[] = { 5.0f, 6.0f, 7.0f, 8.0f };
+    std::memcpy(data.IntValues, intValues, sizeof(intValues));
+    std::memcpy(data.FloatValues, floatValues, sizeof(floatValues));
 
-        int intValues[] = { 1, 2, 3, 4 };
-        float floatValues[] = { 5.0f, 6.0f, 7.0f, 8.0f };
+    const auto intOffset = static_cast<size_t>(
+        reinterpret_cast<uintptr_t>(data.IntValues) -
+        reinterpret_cast<uintptr_t>(&data.Header.IntValues));
+    const auto floatOffset = static_cast<size_t>(
+        reinterpret_cast<uintptr_t>(data.FloatValues) -
+        reinterpret_cast<uintptr_t>(&data.Header.FloatValues));
+    std::memcpy(&data.Header.IntValues, &intOffset, sizeof(intOffset));
+    std::memcpy(&data.Header.FloatValues, &floatOffset, sizeof(floatOffset));
 
-        FILE* fp = nullptr;
-        auto err = fopen_s(&fp, "testdata.dat", "wb");
-        EXPECT_TRUE(err == 0);
-        if (fp != nullptr)
-        {
-            fwrite(&data,       sizeof(data),      1, fp);
-            fwrite(intValues,   sizeof(int)   * 4, 1, fp);
-            fwrite(floatValues, sizeof(float) * 4, 1, fp);
-            fclose(fp);
-        }
-    }
+    EXPECT_EQ(data.Header.IntCount, 4u);
+    EXPECT_EQ(data.Header.FloatCount, 4u);
+    ASSERT_TRUE(static_cast<bool>(data.Header.IntValues));
+    ASSERT_TRUE(static_cast<bool>(data.Header.FloatValues));
+    EXPECT_EQ(data.Header.IntValues.GetOffset(), intOffset);
+    EXPECT_EQ(data.Header.FloatValues.GetOffset(), floatOffset);
 
-    // テストデータチェック.
-    {
-        auto size = sizeof(TestData) + sizeof(int) * 4 + sizeof(float) * 4;
-        uint8_t* buffer = new uint8_t [size];
+    const auto intArray = data.Header.IntValues.GetAs<int>();
+    ASSERT_NE(intArray, nullptr);
+    for (size_t i = 0; i < 4; ++i)
+    { EXPECT_EQ(data.Header.IntValues.At<int>(i), intValues[i]); }
 
-        FILE* fp = nullptr;
-        auto err = fopen_s(&fp, "testdata.dat", "rb");
-        EXPECT_TRUE(err == 0);
-        if (fp != nullptr)
-        {
-            fread(buffer, size, 1, fp);
-            fclose(fp);
-
-            TestData* data = reinterpret_cast<TestData*>(buffer);
-
-            EXPECT_EQ(data->IntCount,     4);
-            EXPECT_EQ(data->FloatCount,   4);
-            EXPECT_EQ(data->IntValues[0], 1);
-            EXPECT_EQ(data->IntValues[1], 2);
-            EXPECT_EQ(data->IntValues[2], 3);
-            EXPECT_EQ(data->IntValues[3], 4);
-
-            EXPECT_FLOAT_EQ(data->FloatValues[0], 5.0f);
-            EXPECT_FLOAT_EQ(data->FloatValues[1], 6.0f);
-            EXPECT_FLOAT_EQ(data->FloatValues[2], 7.0f);
-            EXPECT_FLOAT_EQ(data->FloatValues[3], 8.0f);
-        }
-
-        delete[] buffer;
-    }
-
-    // テストデータを削除する.
-    remove("testdata.dat");
+    const auto floatArray = data.Header.FloatValues.GetAs<float>();
+    ASSERT_NE(floatArray, nullptr);
+    for (size_t i = 0; i < 4; ++i)
+    { EXPECT_FLOAT_EQ(data.Header.FloatValues.At<float>(i), floatValues[i]); }
 }
 
 TEST(RelativePtrTest, DefaultConstructed)
 {
-    const asdx::RelativePtr<int> ptr;
+    const asdx::RelativePtr ptr;
 
-    EXPECT_FALSE(ptr);
-}
-
-TEST(RelativePtrTest, PointerOperators)
-{
-    RelativePtrOperatorData data = {};
-    data.Target.Value = 42;
-    data.Object.SetOffset(static_cast<uint32_t>(
-        reinterpret_cast<uintptr_t>(&data.Target) - reinterpret_cast<uintptr_t>(&data.Object)));
-
-    EXPECT_TRUE(data.Object);
-    EXPECT_EQ(data.Object.operator->(), &data.Target);
-    EXPECT_EQ(data.Object->Value, 42);
-    EXPECT_EQ((*data.Object).Value, 42);
+    EXPECT_FALSE(static_cast<bool>(ptr));
+    EXPECT_EQ(ptr.GetOffset(), 0u);
 }

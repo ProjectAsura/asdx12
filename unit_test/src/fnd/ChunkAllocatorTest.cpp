@@ -31,7 +31,7 @@ TEST(ChunkAllocatorTest, Basic)
     do
     {
         a = reinterpret_cast<uint32_t*>(allocator.Alloc(sizeof(uint32_t) * 4));
-        b = allocator.New<int32_t>(3);
+        b = reinterpret_cast<int32_t*>(allocator.Alloc(sizeof(int32_t) * 3));
         c = reinterpret_cast<float*>(allocator.Alloc(sizeof(float) * 2));
     }
     while(allocator.AllocChunk());
@@ -74,7 +74,7 @@ TEST(ChunkAllocatorTest, Uninitialized)
     asdx::ChunkAllocator allocator;
 
     EXPECT_EQ(allocator.GetSize(), 0u);
-    EXPECT_EQ(allocator.New<int32_t>(2), nullptr);
+    EXPECT_EQ(allocator.Alloc(sizeof(int32_t) * 2), nullptr);
     EXPECT_EQ(allocator.GetSize(), sizeof(int32_t) * 2);
 
     allocator.FreeChunk();
@@ -113,24 +113,28 @@ TEST(ChunkAllocatorTest, ChunkLifecycle)
     allocator.FreeChunk();
 }
 
-TEST(ChunkAllocatorTest, NewConstructsArray)
+TEST(ChunkAllocatorTest, NewConstructsAlignedObjects)
 {
     asdx::ChunkAllocator allocator;
 
-    EXPECT_EQ(allocator.New<TestValue>(2), nullptr);
+    EXPECT_EQ(allocator.New<TestValue>(), nullptr);
+    EXPECT_EQ(allocator.New<TestValue>(), nullptr);
     EXPECT_EQ(allocator.GetSize(), sizeof(TestValue) * 2);
     EXPECT_TRUE(allocator.AllocChunk());
 
-    auto values = allocator.New<TestValue>(2);
-    ASSERT_NE(values, nullptr);
-    EXPECT_EQ(reinterpret_cast<uintptr_t>(values) % alignof(TestValue), 0u);
-    EXPECT_EQ(values[0].value, 42);
-    EXPECT_EQ(values[1].value, 42);
+    auto first = allocator.New<TestValue>();
+    auto second = allocator.New<TestValue>();
+    ASSERT_NE(first, nullptr);
+    ASSERT_NE(second, nullptr);
+    EXPECT_EQ(reinterpret_cast<uintptr_t>(first) % alignof(TestValue), 0u);
+    EXPECT_EQ(reinterpret_cast<uintptr_t>(second) % alignof(TestValue), 0u);
+    EXPECT_EQ(first->value, 42);
+    EXPECT_EQ(second->value, 42);
 
-    values[0].value = 10;
-    values[1].value = 20;
-    EXPECT_EQ(values[0].value, 10);
-    EXPECT_EQ(values[1].value, 20);
+    first->value = 10;
+    second->value = 20;
+    EXPECT_EQ(first->value, 10);
+    EXPECT_EQ(second->value, 20);
 
     allocator.FreeChunk();
 }

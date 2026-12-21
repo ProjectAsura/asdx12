@@ -64,7 +64,7 @@ inline size_t u8len(const char8_t* value)
 
     size_t length = 0;
     const char8_t* src = value;
-    while(src != 0x0)
+    while (*src != u8'\0')
     {
         length++;
         src++;
