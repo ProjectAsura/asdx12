@@ -200,4 +200,28 @@ const char* ToString(D3D_SHADER_MODEL shderModel);
 //-----------------------------------------------------------------------------
 const char* ToString(D3D12_RAYTRACING_TIER tier);
 
+//------------------------------------------------------------------------------
+//! @brief      D3D12_BARRIER_SYNC に変換します.
+//! 
+//! @param[in]      state       リソースステート.
+//! @return     D3D12_BARRIER_SYNC に変換した結果を返却します.
+//------------------------------------------------------------------------------
+D3D12_BARRIER_SYNC ToBarrierSync(D3D12_RESOURCE_STATES states);
+
+//------------------------------------------------------------------------------
+//! @brief      D3D12_BARRIER_ACCESS に変換します.
+//! 
+//! @param[in]      state       リソースステート.
+//! @return     D3D12_BARRIER_ACCESS に変換した結果を返却します.
+//------------------------------------------------------------------------------
+D3D12_BARRIER_ACCESS ToBarrierAccess(D3D12_RESOURCE_STATES states);
+
+//------------------------------------------------------------------------------
+//! @brief      D3D12_BARRIER_LAYOUT に変換します.
+//! 
+//! @param[in]      state       リソースステート.
+//! @return     D3D12_BARRIER_LAYOUT に変換した結果を返却します.
+//------------------------------------------------------------------------------
+D3D12_BARRIER_LAYOUT ToBarrierLayout(D3D12_RESOURCE_STATES states);
+
 } // namespace asdx

@@ -1036,6 +1036,506 @@ const char* ToString(D3D12_RAYTRACING_TIER tier)
     }
 }
 
+//-----------------------------------------------------------------------------
+//      D3D12_BARRIER_SYNC に変換します.
+//-----------------------------------------------------------------------------
+D3D12_BARRIER_SYNC ToBarrierSync(D3D12_RESOURCE_STATES states)
+{
+    D3D12_BARRIER_SYNC sync = D3D12_BARRIER_SYNC_NONE;
+
+    switch(states)
+    {
+    case D3D12_RESOURCE_STATE_COMMON:
+        {
+            sync = D3D12_BARRIER_SYNC_ALL;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER:
+        {
+            sync = D3D12_BARRIER_SYNC_ALL_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDEX_BUFFER:
+        {
+            sync = D3D12_BARRIER_SYNC_INDEX_INPUT;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RENDER_TARGET:
+        {
+            sync = D3D12_BARRIER_SYNC_RENDER_TARGET;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_UNORDERED_ACCESS:
+        {
+            sync = D3D12_BARRIER_SYNC_ALL_SHADING | D3D12_BARRIER_SYNC_BUILD_RAYTRACING_ACCELERATION_STRUCTURE | D3D12_BARRIER_SYNC_COPY_RAYTRACING_ACCELERATION_STRUCTURE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_WRITE:
+        {
+            sync = D3D12_BARRIER_SYNC_DEPTH_STENCIL;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_READ:
+        {
+            sync = D3D12_BARRIER_SYNC_DEPTH_STENCIL;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_NON_PIXEL_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_PIXEL_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_NON_PIXEL_SHADING | D3D12_BARRIER_SYNC_PIXEL_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_STREAM_OUT:
+        {
+            sync = D3D12_BARRIER_SYNC_VERTEX_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT:
+    //case D3D12_RESOURCE_STATE_PREDICATION:
+        {
+            sync = D3D12_BARRIER_SYNC_EXECUTE_INDIRECT;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_DEST:
+        {
+            sync = D3D12_BARRIER_SYNC_COPY;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_SOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_COPY;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_DEST:
+        {
+            sync = D3D12_BARRIER_SYNC_RESOLVE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_SOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_RESOLVE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE:
+        {
+            sync = D3D12_BARRIER_SYNC_RAYTRACING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_GENERIC_READ:
+        {
+            sync = D3D12_BARRIER_SYNC_ALL;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_SHADING_RATE_SOURCE:
+        {
+            sync = D3D12_BARRIER_SYNC_PIXEL_SHADING;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_READ:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_DECODE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_WRITE:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_DECODE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_READ:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_PROCESS;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_WRITE:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_PROCESS;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_READ:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_ENCODE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_WRITE:
+        {
+            sync = D3D12_BARRIER_SYNC_VIDEO_ENCODE;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    return sync;
+}
+
+//-----------------------------------------------------------------------------
+//      D3D12_BARRIER_ACCESS に変換します.
+//-----------------------------------------------------------------------------
+D3D12_BARRIER_ACCESS ToBarrierAccess(D3D12_RESOURCE_STATES states)
+{
+    D3D12_BARRIER_ACCESS access = D3D12_BARRIER_ACCESS_COMMON;
+    switch(states)
+    {
+    case D3D12_RESOURCE_STATE_COMMON:
+        {
+            access = D3D12_BARRIER_ACCESS_COMMON;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER:
+        {
+            access = D3D12_BARRIER_ACCESS_VERTEX_BUFFER | D3D12_BARRIER_ACCESS_CONSTANT_BUFFER;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDEX_BUFFER:
+        {
+            access = D3D12_BARRIER_ACCESS_INDEX_BUFFER;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RENDER_TARGET:
+        {
+            access = D3D12_BARRIER_ACCESS_RENDER_TARGET;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_UNORDERED_ACCESS:
+        {
+            access = D3D12_BARRIER_ACCESS_UNORDERED_ACCESS;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_WRITE:
+        {
+            access = D3D12_BARRIER_ACCESS_DEPTH_STENCIL_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_READ:
+        {
+            access = D3D12_BARRIER_ACCESS_DEPTH_STENCIL_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_STREAM_OUT:
+        {
+            access = D3D12_BARRIER_ACCESS_STREAM_OUTPUT;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT:
+    //case D3D12_RESOURCE_STATE_PREDICATION:
+        {
+            access = D3D12_BARRIER_ACCESS_INDIRECT_ARGUMENT;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_DEST:
+        {
+            access = D3D12_BARRIER_ACCESS_COPY_DEST;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_SOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_COPY_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_DEST:
+        {
+            access = D3D12_BARRIER_ACCESS_RESOLVE_DEST;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_SOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_RESOLVE_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE:
+        {
+            access = D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_READ | D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_GENERIC_READ:
+        {
+            access = D3D12_BARRIER_ACCESS_VERTEX_BUFFER | D3D12_BARRIER_ACCESS_INDEX_BUFFER | D3D12_BARRIER_ACCESS_SHADER_RESOURCE | D3D12_BARRIER_ACCESS_INDIRECT_ARGUMENT | D3D12_BARRIER_ACCESS_COPY_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_SHADING_RATE_SOURCE:
+        {
+            access = D3D12_BARRIER_ACCESS_SHADING_RATE_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_READ:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_DECODE_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_WRITE:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_DECODE_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_READ:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_PROCESS_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_WRITE:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_PROCESS_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_READ:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_ENCODE_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_WRITE:
+        {
+            access = D3D12_BARRIER_ACCESS_VIDEO_ENCODE_WRITE;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    return access;
+}
+
+//-----------------------------------------------------------------------------
+//      D3D12_BARRIER_LAYOUT に変換します.
+//-----------------------------------------------------------------------------
+D3D12_BARRIER_LAYOUT ToBarrierLayout(D3D12_RESOURCE_STATES states)
+{
+    D3D12_BARRIER_LAYOUT layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+
+    switch(states)
+    {
+    case D3D12_RESOURCE_STATE_COMMON:
+        {
+            layout = D3D12_BARRIER_LAYOUT_COMMON;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDEX_BUFFER:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RENDER_TARGET:
+        {
+            layout = D3D12_BARRIER_LAYOUT_RENDER_TARGET;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_UNORDERED_ACCESS:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_WRITE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_DEPTH_READ:
+        {
+            layout = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_STREAM_OUT:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT:
+    //case D3D12_RESOURCE_STATE_PREDICATION:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_DEST:
+        {
+            layout = D3D12_BARRIER_LAYOUT_COPY_DEST;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_COPY_SOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_COPY_DEST;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_DEST:
+        {
+            layout = D3D12_BARRIER_LAYOUT_RESOLVE_DEST;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RESOLVE_SOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_RESOLVE_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_GENERIC_READ:
+        {
+            layout = D3D12_BARRIER_LAYOUT_GENERIC_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_SHADING_RATE_SOURCE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_SHADING_RATE_SOURCE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_READ:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_DECODE_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_DECODE_WRITE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_DECODE_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_READ:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_PROCESS_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_WRITE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_PROCESS_WRITE;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_READ:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_ENCODE_READ;
+        }
+        break;
+
+    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_WRITE:
+        {
+            layout = D3D12_BARRIER_LAYOUT_VIDEO_ENCODE_WRITE;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    return layout;
+}
+
 
 } // namespace asdx
 

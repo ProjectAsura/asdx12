@@ -9,229 +9,7 @@
 //-----------------------------------------------------------------------------
 #include <cassert>
 #include <gfx/asdxEnhancedBarrier.h>
-
-
-namespace {
-
-void Convert
-(
-    D3D12_RESOURCE_STATES   states,
-    D3D12_BARRIER_SYNC&     sync,
-    D3D12_BARRIER_ACCESS&   access,
-    D3D12_BARRIER_LAYOUT&   layout
-)
-{
-    switch(states)
-    {
-    case D3D12_RESOURCE_STATE_COMMON:
-        {
-            sync   = D3D12_BARRIER_SYNC_ALL;
-            access = D3D12_BARRIER_ACCESS_COMMON;
-            layout = D3D12_BARRIER_LAYOUT_COMMON;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER:
-        {
-            sync   = D3D12_BARRIER_SYNC_VERTEX_SHADING;
-            access = D3D12_BARRIER_ACCESS_VERTEX_BUFFER;
-            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_INDEX_BUFFER:
-        {
-            sync   = D3D12_BARRIER_SYNC_INDEX_INPUT;
-            access = D3D12_BARRIER_ACCESS_INDEX_BUFFER;
-            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_RENDER_TARGET:
-        {
-            sync   = D3D12_BARRIER_SYNC_RENDER_TARGET;
-            access = D3D12_BARRIER_ACCESS_RENDER_TARGET;
-            layout = D3D12_BARRIER_LAYOUT_RENDER_TARGET;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_UNORDERED_ACCESS:
-        {
-            sync   = D3D12_BARRIER_SYNC_ALL_SHADING | D3D12_BARRIER_SYNC_BUILD_RAYTRACING_ACCELERATION_STRUCTURE | D3D12_BARRIER_SYNC_COPY_RAYTRACING_ACCELERATION_STRUCTURE;
-            access = D3D12_BARRIER_ACCESS_UNORDERED_ACCESS;
-            layout = D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_DEPTH_WRITE:
-        {
-            sync   = D3D12_BARRIER_SYNC_DEPTH_STENCIL;
-            access = D3D12_BARRIER_ACCESS_DEPTH_STENCIL_WRITE;
-            layout = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_DEPTH_READ:
-        {
-            sync   = D3D12_BARRIER_SYNC_DEPTH_STENCIL;
-            access = D3D12_BARRIER_ACCESS_DEPTH_STENCIL_READ;
-            layout = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_READ;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_NON_PIXEL_SHADING;
-            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
-            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_PIXEL_SHADING;
-            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
-            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_NON_PIXEL_SHADING | D3D12_BARRIER_SYNC_PIXEL_SHADING;
-            access = D3D12_BARRIER_ACCESS_SHADER_RESOURCE;
-            layout = D3D12_BARRIER_LAYOUT_SHADER_RESOURCE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_STREAM_OUT:
-        {
-            sync   = D3D12_BARRIER_SYNC_VERTEX_SHADING;
-            access = D3D12_BARRIER_ACCESS_STREAM_OUTPUT;
-            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT:
-    //case D3D12_RESOURCE_STATE_PREDICATION:
-        {
-            sync   = D3D12_BARRIER_SYNC_EXECUTE_INDIRECT;
-            access = D3D12_BARRIER_ACCESS_INDIRECT_ARGUMENT;
-            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_COPY_DEST:
-        {
-            sync   = D3D12_BARRIER_SYNC_COPY;
-            access = D3D12_BARRIER_ACCESS_COPY_DEST;
-            layout = D3D12_BARRIER_LAYOUT_COPY_DEST;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_COPY_SOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_COPY;
-            access = D3D12_BARRIER_ACCESS_COPY_SOURCE;
-            layout = D3D12_BARRIER_LAYOUT_COPY_DEST;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_RESOLVE_DEST:
-        {
-            sync   = D3D12_BARRIER_SYNC_RESOLVE;
-            access = D3D12_BARRIER_ACCESS_RESOLVE_DEST;
-            layout = D3D12_BARRIER_LAYOUT_RESOLVE_DEST;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_RESOLVE_SOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_RESOLVE;
-            access = D3D12_BARRIER_ACCESS_RESOLVE_SOURCE;
-            layout = D3D12_BARRIER_LAYOUT_RESOLVE_SOURCE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE:
-        {
-            sync   = D3D12_BARRIER_SYNC_RAYTRACING;
-            access = D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_READ | D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_WRITE;
-            layout = D3D12_BARRIER_LAYOUT_UNDEFINED;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_GENERIC_READ:
-        {
-            sync   = D3D12_BARRIER_SYNC_ALL;
-            access = D3D12_BARRIER_ACCESS_VERTEX_BUFFER | D3D12_BARRIER_ACCESS_INDEX_BUFFER | D3D12_BARRIER_ACCESS_SHADER_RESOURCE | D3D12_BARRIER_ACCESS_INDIRECT_ARGUMENT | D3D12_BARRIER_ACCESS_COPY_SOURCE;
-            layout = D3D12_BARRIER_LAYOUT_GENERIC_READ;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_SHADING_RATE_SOURCE:
-        {
-            sync   = D3D12_BARRIER_SYNC_PIXEL_SHADING;
-            access = D3D12_BARRIER_ACCESS_SHADING_RATE_SOURCE;
-            layout = D3D12_BARRIER_LAYOUT_SHADING_RATE_SOURCE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_DECODE_READ:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_DECODE;
-            access = D3D12_BARRIER_ACCESS_VIDEO_DECODE_READ;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_DECODE_READ;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_DECODE_WRITE:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_DECODE;
-            access = D3D12_BARRIER_ACCESS_VIDEO_DECODE_WRITE;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_DECODE_WRITE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_READ:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_PROCESS;
-            access = D3D12_BARRIER_ACCESS_VIDEO_PROCESS_READ;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_PROCESS_READ;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_PROCESS_WRITE:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_PROCESS;
-            access = D3D12_BARRIER_ACCESS_VIDEO_PROCESS_WRITE;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_PROCESS_WRITE;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_READ:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_ENCODE;
-            access = D3D12_BARRIER_ACCESS_VIDEO_ENCODE_READ;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_ENCODE_READ;
-        }
-        break;
-
-    case D3D12_RESOURCE_STATE_VIDEO_ENCODE_WRITE:
-        {
-            sync   = D3D12_BARRIER_SYNC_VIDEO_ENCODE;
-            access = D3D12_BARRIER_ACCESS_VIDEO_ENCODE_WRITE;
-            layout = D3D12_BARRIER_LAYOUT_VIDEO_ENCODE_WRITE;
-        }
-        break;
-
-    default:
-        assert(false);
-        break;
-    }
-}
-
-
-} // namespace
+#include <gfx/asdxGfxMisc.h>
 
 
 namespace asdx {
@@ -379,29 +157,23 @@ void EnhancedBarrier::Transition
     auto isBuffer = (pResource->GetDesc().Dimension == D3D12_RESOURCE_DIMENSION_BUFFER);
     if (isBuffer)
     {
-        D3D12_BARRIER_LAYOUT dummy = {};
+        D3D12_BARRIER_SYNC   syncBefore   = ToBarrierSync(stateBefore);
+        D3D12_BARRIER_ACCESS accessBefore = ToBarrierAccess(stateBefore);
 
-        D3D12_BARRIER_SYNC   syncBefore;
-        D3D12_BARRIER_ACCESS accessBefore;
-        Convert(stateBefore, syncBefore, accessBefore, dummy);
-
-        D3D12_BARRIER_SYNC   syncAfter;
-        D3D12_BARRIER_ACCESS accessAfter;
-        Convert(stateAfter, syncAfter, accessAfter, dummy);
+        D3D12_BARRIER_SYNC   syncAfter    = ToBarrierSync(stateAfter);
+        D3D12_BARRIER_ACCESS accessAfter  = ToBarrierAccess(stateAfter);
 
         Buffer(pResource, syncBefore, syncAfter, accessBefore, accessAfter, 0, 0);
     }
     else
     {
-        D3D12_BARRIER_SYNC   syncBefore;
-        D3D12_BARRIER_ACCESS accessBefore;
-        D3D12_BARRIER_LAYOUT layoutBefore;
-        Convert(stateBefore, syncBefore, accessBefore, layoutBefore);
+        D3D12_BARRIER_SYNC   syncBefore   = ToBarrierSync(stateBefore);
+        D3D12_BARRIER_ACCESS accessBefore = ToBarrierAccess(stateBefore);
+        D3D12_BARRIER_LAYOUT layoutBefore = ToBarrierLayout(stateBefore);
 
-        D3D12_BARRIER_SYNC   syncAfter;
-        D3D12_BARRIER_ACCESS accessAfter;
-        D3D12_BARRIER_LAYOUT layoutAfter;
-        Convert(stateAfter, syncAfter, accessAfter, layoutAfter);
+        D3D12_BARRIER_SYNC   syncAfter    = ToBarrierSync(stateAfter);
+        D3D12_BARRIER_ACCESS accessAfter  = ToBarrierAccess(stateAfter);
+        D3D12_BARRIER_LAYOUT layoutAfter  = ToBarrierLayout(stateAfter);
 
         Texture(
             pResource,
@@ -427,19 +199,16 @@ void EnhancedBarrier::AliasingBefore(ID3D12Resource* pResource, D3D12_RESOURCE_S
     auto isBuffer = (pResource->GetDesc().Dimension == D3D12_RESOURCE_DIMENSION_BUFFER);
     if (isBuffer)
     {
-        D3D12_BARRIER_LAYOUT dummy = {};
-        D3D12_BARRIER_SYNC   syncBefore;
-        D3D12_BARRIER_ACCESS accessBefore;
-        Convert(stateBefore, syncBefore, accessBefore, dummy);
+        D3D12_BARRIER_SYNC   syncBefore   = ToBarrierSync(stateBefore);
+        D3D12_BARRIER_ACCESS accessBefore = ToBarrierAccess(stateBefore);
 
         Buffer(pResource, syncBefore, D3D12_BARRIER_SYNC_NONE, accessBefore, D3D12_BARRIER_ACCESS_NO_ACCESS, 0, 0);
     }
     else
     {
-        D3D12_BARRIER_SYNC   syncBefore;
-        D3D12_BARRIER_ACCESS accessBefore;
-        D3D12_BARRIER_LAYOUT layoutBefore;
-        Convert(stateBefore, syncBefore, accessBefore, layoutBefore);
+        D3D12_BARRIER_SYNC   syncBefore   = ToBarrierSync(stateBefore);
+        D3D12_BARRIER_ACCESS accessBefore = ToBarrierAccess(stateBefore);
+        D3D12_BARRIER_LAYOUT layoutBefore = ToBarrierLayout(stateBefore);
 
         Texture(
             pResource,
@@ -465,19 +234,16 @@ void EnhancedBarrier::AliasingAfter(ID3D12Resource* pResource, D3D12_RESOURCE_ST
     auto isBuffer = (pResource->GetDesc().Dimension == D3D12_RESOURCE_DIMENSION_BUFFER);
     if (isBuffer)
     {
-        D3D12_BARRIER_LAYOUT dummy = {};
-        D3D12_BARRIER_SYNC   syncAfter;
-        D3D12_BARRIER_ACCESS accessAfter;
-        Convert(stateAfter, syncAfter, accessAfter, dummy);
+        D3D12_BARRIER_SYNC   syncAfter   = ToBarrierSync(stateAfter);
+        D3D12_BARRIER_ACCESS accessAfter = ToBarrierAccess(stateAfter);
 
         Buffer(pResource, D3D12_BARRIER_SYNC_NONE, syncAfter, D3D12_BARRIER_ACCESS_NO_ACCESS, accessAfter, 0, 0);
     }
     else
     {
-        D3D12_BARRIER_SYNC   syncAfter;
-        D3D12_BARRIER_ACCESS accessAfter;
-        D3D12_BARRIER_LAYOUT layoutAfter;
-        Convert(stateAfter, syncAfter, accessAfter, layoutAfter);
+        D3D12_BARRIER_SYNC   syncAfter   = ToBarrierSync(stateAfter);
+        D3D12_BARRIER_ACCESS accessAfter = ToBarrierAccess(stateAfter);
+        D3D12_BARRIER_LAYOUT layoutAfter = ToBarrierLayout(stateAfter);
 
         Texture(
             pResource,
@@ -497,7 +263,6 @@ void EnhancedBarrier::AliasingAfter(ID3D12Resource* pResource, D3D12_RESOURCE_ST
 //-----------------------------------------------------------------------------
 void EnhancedBarrier::UAV(ID3D12Resource* pResource)
 {
-
     auto sync =  
         D3D12_BARRIER_SYNC_ALL_SHADING |
         D3D12_BARRIER_SYNC_BUILD_RAYTRACING_ACCELERATION_STRUCTURE |
