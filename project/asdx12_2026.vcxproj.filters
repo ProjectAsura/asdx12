@@ -61,6 +61,12 @@
     <Filter Include="ソース ファイル\external\xxHash">
       <UniqueIdentifier>{27cf28b3-8a04-46ca-93a9-39dae963a238}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\rtc">
+      <UniqueIdentifier>{929f1fc0-1bdb-45ea-a245-7a9c5b611dcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\rtc">
+      <UniqueIdentifier>{34043e6e-1832-433d-b43e-02d32adaf2b8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\edit\asdxEditParam.cpp">
@@ -344,6 +350,9 @@
     </ClCompile>
     <ClCompile Include="..\src\res\asdxResDataTable.cpp">
       <Filter>ソース ファイル\res</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rtc\asdxFrameCapture.cpp">
+      <Filter>ソース ファイル\rtc</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -712,6 +721,9 @@
     </ClInclude>
     <ClInclude Include="..\include\res\asdxResDataTable.h">
       <Filter>ヘッダー ファイル\res</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rtc\asdxFrameCapture.h">
+      <Filter>ヘッダー ファイル\rtc</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
