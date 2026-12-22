@@ -68,8 +68,8 @@ public:
         D3D12_BARRIER_ACCESS        accessAfter,
         D3D12_BARRIER_LAYOUT        layoutBefore,
         D3D12_BARRIER_LAYOUT        layoutAfter,
-        D3D12_TEXTURE_BARRIER_FLAGS flags = D3D12_TEXTURE_BARRIER_FLAG_NONE,
-        const D3D12_BARRIER_SUBRESOURCE_RANGE* pRange = nullptr);
+        D3D12_TEXTURE_BARRIER_FLAGS flags,
+        const D3D12_BARRIER_SUBRESOURCE_RANGE* pRange);
 
     //-------------------------------------------------------------------------
     //! @brief      バッファバリアを設定します.
@@ -80,8 +80,35 @@ public:
         D3D12_BARRIER_SYNC   syncAfter,
         D3D12_BARRIER_ACCESS accessBefore,
         D3D12_BARRIER_ACCESS accessAfter,
-        UINT64               offset = 0,
-        UINT64               size   = 0);
+        UINT64               offset,
+        UINT64               size);
+
+    //-------------------------------------------------------------------------
+    //! @brief      遷移バリアを設定します.
+    //-------------------------------------------------------------------------
+    void Transition(
+        ID3D12Resource*       pResource,
+        D3D12_RESOURCE_STATES stateBefore,
+        D3D12_RESOURCE_STATES stateAfter);
+
+    //-------------------------------------------------------------------------
+    //! @brief      エイリアシング前バリアを設定します.
+    //-------------------------------------------------------------------------
+    void AliasingBefore(
+        ID3D12Resource*         pResource,
+        D3D12_RESOURCE_STATES   stateBefore);
+
+    //-------------------------------------------------------------------------
+    //! @brief      エイリアシング後バリアを設定します.
+    //-------------------------------------------------------------------------
+    void AliasingAfter(
+        ID3D12Resource*         pResource,
+        D3D12_RESOURCE_STATES   stateAfter);
+
+    //-------------------------------------------------------------------------
+    //! @brief      UAVバリアを設定します.
+    //-------------------------------------------------------------------------
+    void UAV(ID3D12Resource*    pResource);
 
     //-------------------------------------------------------------------------
     //! @brief      バリアを適用します.
