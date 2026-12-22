@@ -95,7 +95,9 @@ public:
     bool HasPendingCapture() const;
 
     //-------------------------------------------------------------------------
-    //! @brief      次にキャプチャーするフレーム番号を取得します.
+    //! @brief      フレーム番号を取得します.
+    //! 
+    //! @return     フレーム番号を返却します.
     //-------------------------------------------------------------------------
     uint32_t GetFrameIndex() const;
 
@@ -145,9 +147,9 @@ private:
     //-------------------------------------------------------------------------
     static void ExportCapture(
         const std::vector<uint8_t>& pixels,
-        uint32_t width,
-        uint32_t height,
-        uint32_t frameIndex);
+        uint32_t                    width,
+        uint32_t                    height,
+        uint32_t                    frameIndex);
 };
 
 } // namespace asdx

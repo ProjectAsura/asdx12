@@ -12,7 +12,7 @@
 #include <memory>
 #include <fnd/asdxLogger.h>
 #include <gfx/asdxDevice.h>
-#include <rtc/asdxFrameCapture.h>
+#include <fw/asdxFrameCapture.h>
 
 #include "../../external/fpng/src/fpng.h"
 #include "../../external/fpng/src/fpng.cpp"

@@ -208,6 +208,7 @@
     <ClCompile Include="..\src\fw\asdxApp.cpp" />
     <ClCompile Include="..\src\fw\asdxAppCamera.cpp" />
     <ClCompile Include="..\src\fw\asdxBlockTaskManager.cpp" />
+    <ClCompile Include="..\src\fw\asdxFrameCapture.cpp" />
     <ClCompile Include="..\src\fw\asdxFrameTaskManager.cpp" />
     <ClCompile Include="..\src\fw\asdxPhase.cpp" />
     <ClCompile Include="..\src\fw\asdxScene.cpp" />
@@ -266,7 +267,6 @@
     <ClCompile Include="..\src\res\asdxResModel.cpp" />
     <ClCompile Include="..\src\res\asdxResMotion.cpp" />
     <ClCompile Include="..\src\res\asdxResTexture.cpp" />
-    <ClCompile Include="..\src\rtc\asdxFrameCapture.cpp" />
     <ClCompile Include="..\src\snd\asdxSoundData.cpp" />
     <ClCompile Include="..\src\snd\asdxSoundEngine.cpp" />
     <ClCompile Include="..\src\snd\asdxSoundResource.cpp" />
@@ -330,6 +330,7 @@
     <ClInclude Include="..\include\fw\asdxApp.h" />
     <ClInclude Include="..\include\fw\asdxAppCamera.h" />
     <ClInclude Include="..\include\fw\asdxBlockTaskManager.h" />
+    <ClInclude Include="..\include\fw\asdxFrameCapture.h" />
     <ClInclude Include="..\include\fw\asdxFrameTaskManager.h" />
     <ClInclude Include="..\include\fw\asdxPhase.h" />
     <ClInclude Include="..\include\fw\asdxScene.h" />
@@ -392,7 +393,6 @@
     <ClInclude Include="..\include\res\asdxResModel.h" />
     <ClInclude Include="..\include\res\asdxResMotion.h" />
     <ClInclude Include="..\include\res\asdxResTexture.h" />
-    <ClInclude Include="..\include\rtc\asdxFrameCapture.h" />
     <ClInclude Include="..\include\snd\asdxSoundEngine.h" />
     <ClInclude Include="..\include\snd\asdxSoundResource.h" />
   </ItemGroup>
