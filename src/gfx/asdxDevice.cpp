@@ -385,6 +385,9 @@ private:
     RefPtr<ID3D12Debug3>            m_pDebug;                   //!< デバッグオブジェクト.
     RefPtr<ID3D12InfoQueue>         m_pInfoQueue;               //!< インフォキュー.
     RefPtr<ID3D12Device8>           m_pDevice;                  //!< デバイス.
+#ifdef __ID3D12Device16_INTERFACE_DEFINED__
+    RefPtr<ID3D12Device16>          m_pDevice16;                //!< デバイス.
+#endif
     RefPtr<CommandQueue>            m_pGraphicsQueue;           //!< グラフィックスキュー.
     RefPtr<CommandQueue>            m_pComputeQueue;            //!< コンピュートキュー.
     RefPtr<CommandQueue>            m_pCopyQueue;               //!< コピーキュー.
@@ -421,6 +424,31 @@ private:
     //! @brief      デストラクタです.
     //-------------------------------------------------------------------------
     ~GraphicsSystem() = default;
+
+    //-------------------------------------------------------------------------
+    //! @brief      機能チェックを行います.
+    //-------------------------------------------------------------------------
+    HRESULT CheckFeatureSupport(D3D12_FEATURE feature, void* featureSupportData, UINT featureSupportDataSize)
+    {
+    #ifdef __ID3D12Device16_INTERFACE_DEFINED__
+        if (m_pDevice16.GetPtr() != nullptr)
+        {
+            UINT sdkVersion = 0;
+            ID3D12DeviceConfiguration* pDeviceConfig = nullptr;
+            auto hr = m_pDevice16->QueryInterface(IID_PPV_ARGS(&pDeviceConfig));
+            if (SUCCEEDED(hr))
+            {
+                DLOGA("D3D12 SDK Version : %u", sdkVersion);
+                sdkVersion = pDeviceConfig->GetDesc().SDKVersion;
+                pDeviceConfig->Release();
+            }
+
+            return m_pDevice16->CheckFeatureSupport1(feature, featureSupportData, featureSupportDataSize, sdkVersion);
+        }
+    #endif//__ID3D12Device16_INTERFACE_DEFINED__
+
+        return m_pDevice->CheckFeatureSupport(feature, featureSupportData, featureSupportDataSize);
+    }
 
     GraphicsSystem              (const GraphicsSystem&) = delete;   // アクセス禁止.
     GraphicsSystem& operator =  (const GraphicsSystem&) = delete;   // アクセス禁止.
@@ -569,6 +597,16 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
 
         m_pDevice->SetName(L"asdxDevice");
 
+    #ifdef __ID3D12Device16_INTERFACE_DEFINED__
+        hr = device->QueryInterface(IID_PPV_ARGS(m_pDevice16.GetAddress()));
+        if (FAILED(hr))
+        {
+            ELOGA("Error : QueryInterface() Failed. errcode = 0x%x", hr);
+            m_pDevice16.Reset();
+        }
+        m_pDevice16->SetName(L"asdxDevice16");
+    #endif//__ID3D12Device16_INTERFACE_DEFINED__
+
         // ID3D12InfoQueueに変換.
         if (deviceDesc.EnableDebug)
         {
@@ -607,32 +645,30 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
 
     #ifdef __ID3D12DeviceTools2_FWD_DEFINED__
     {
-        asdx::RefPtr<ID3D12DeviceTools2> tools;
-        hr = m_pDevice->QueryInterface(IID_PPV_ARGS(tools.GetAddress()));
+        RefPtr<ID3D12DeviceTools2> tools;
+        auto hr = m_pDevice->QueryInterface(IID_PPV_ARGS(tools.GetAddress()));
         if (SUCCEEDED(hr))
-        {
-            tools->SetUserDefinedAnnotationMode(D3D12_USER_DEFINED_ANNOTATION_MODE_DRIVER_RETAIL);
-        }
+        { tools->SetUserDefinedAnnotationMode(D3D12_USER_DEFINED_ANNOTATION_MODE_DRIVER_RETAIL); }
     }
     #endif//__ID3D12DeviceTools2_FWD_DEFINED__
 
-    #ifdef __ID3D12DevicePreview_INTERFACE_DEFINED__
+    #ifdef __ID3D12DeviceDumpFile_INTERFACE_DEFINED__
     {
         auto supportDumpFile = false;
 
         // DirectX Dump File のサポートチェック.
         D3D12_FEATURE_DATA_DUMP_FILE feature = {};
-        auto hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_DUMP_FILE, &feature, sizeof(features));
+        auto hr = CheckFeatureSupport(D3D12_FEATURE_DUMP_FILE, &feature, sizeof(feature));
         if (SUCCEEDED(hr))
         {
             supportDumpFile = feature.SupportedByOS
-                          && (feature.DumpFileDriverTier != D3D12_DUMP_FILE_DRIVER_TINER_NOT_SUPPORTED);
+                          && (feature.DumpFileDriverTier != D3D12_DUMP_FILE_DRIVER_TIER_NOT_SUPPORTED);
         }
 
         if (supportDumpFile)
         {
             ILOGA("Info : Support DirectX Dump File.");
-            RefPtr<ID3D12DevicePreview> preview;
+            RefPtr<ID3D12DeviceDumpFile> preview;
             hr = m_pDevice->QueryInterface(IID_PPV_ARGS(preview.GetAddress()));
             if (SUCCEEDED(hr))
             {
@@ -640,7 +676,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
                              | D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS
                              | D3D12_DUMP_FILE_DRIVER_OPTION_RESOURCES
                              //| D3D12_DUMP_FILE_DRIVER_OPTION_EVENT_MARKERS
-                ;// options.
+                ;// options
 
                 preview->ConfigureDumpFile(options);
 
@@ -788,7 +824,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     // Shader Modelのチェック.
     m_ShaderModel = D3D_SHADER_MODEL_NONE;
     D3D12_FEATURE_DATA_SHADER_MODEL shaderModel = { D3D_HIGHEST_SHADER_MODEL };
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &shaderModel, sizeof(shaderModel));
+    hr = CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &shaderModel, sizeof(shaderModel));
     if (SUCCEEDED(hr))
     {
         m_ShaderModel = shaderModel.HighestShaderModel;
@@ -799,7 +835,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     m_MaxWaveSize = 0;
     m_MinWaveSize = 0;
     D3D12_FEATURE_DATA_D3D12_OPTIONS1 options1 = {};
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, &options1, sizeof(options1));
+    hr = CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, &options1, sizeof(options1));
     if (SUCCEEDED(hr))
     {
         m_MaxWaveSize = uint8_t(options1.WaveLaneCountMax);
@@ -811,7 +847,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     // DXRのサポートチェック.
     m_DxrTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
     D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5 = {};
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5));
+    hr = CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5));
     if (SUCCEEDED(hr))
     {
         m_DxrTier = options5.RaytracingTier;
@@ -821,7 +857,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     // GPUアップロードヒープのサポートチェック.
     m_SupportGpuUploadHeap = false;
     D3D12_FEATURE_DATA_D3D12_OPTIONS16 options16 = {};
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &options16, sizeof(options16));
+    hr = CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &options16, sizeof(options16));
     if (SUCCEEDED(hr))
     {
         m_SupportGpuUploadHeap = options16.GPUUploadHeapSupported;
@@ -831,7 +867,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     // ユニファイドメモリアーキテクチャかどうかチェック.
     m_SupportUMA = false;
     D3D12_FEATURE_DATA_ARCHITECTURE architecture = {};
-    hr = m_pDevice->CheckFeatureSupport(D3D12_FEATURE_ARCHITECTURE, &architecture, sizeof(architecture));
+    hr = CheckFeatureSupport(D3D12_FEATURE_ARCHITECTURE, &architecture, sizeof(architecture));
     if (SUCCEEDED(hr))
     {
         m_SupportUMA = architecture.UMA;
@@ -889,6 +925,10 @@ void GraphicsSystem::Term()
 #endif
 
     m_pAllocator.Reset();
+
+#ifdef __ID3D12Device16_INTERFACE_DEFINED__
+    m_pDevice16.Reset();
+#endif//__ID3D12Device16_INTERFACE_DEFINED__
 
     m_pOutput   .Reset();
     m_pDevice   .Reset();

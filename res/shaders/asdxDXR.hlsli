@@ -19,6 +19,8 @@ static const uint INVALID_ID            = 0xffffffff;   //!< 無効なID.
 static const uint RAY_INDEX_DEFAULT     = 0;            //!< 標準レイ番号.
 static const uint RAY_INDEX_SHADOW      = 1;            //!< シャドウレイ番号.
 
+#define RAY_FLAG_SHADOW (RAY_FLAG_SKIP_CLOSEST_HIT_SHADER | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_FRONT_FACING_TRIANGLES)
+
 //-----------------------------------------------------------------------------
 // Types
 //-----------------------------------------------------------------------------
@@ -85,49 +87,6 @@ struct RtPayload
 };
 
 //-----------------------------------------------------------------------------
-//      ヒット時の処理です.
-//-----------------------------------------------------------------------------
-[shader("closesthit")]
-void OnClosestHit(inout RtPayload payload, in HitArgs args)
-{
-    payload.InstanceId   = InstanceID();
-    payload.PrimitiveId  = PrimitiveIndex();
-    payload.Barycentrics = args.barycentrics;
-#if ASDX_ENABLE_GEOMETRY_ID
-    payload.GeometryId  = GeometryIndex();  // DXR Tier 1.1
-#endif
-}
-
-//-----------------------------------------------------------------------------
-//      ミス時の処理です.
-//-----------------------------------------------------------------------------
-[shader("miss")]
-void OnMiss(inout RtPayload payload)
-{ payload.Clear(); }
-
-//-----------------------------------------------------------------------------
-//      シャドウレイヒット時の処理です.
-//-----------------------------------------------------------------------------
-[shader("anyhit")]
-void OnShadowAnyHit(inout RtPayload payload, in HitArgs args)
-{
-    payload.InstanceId   = InstanceID();
-    payload.PrimitiveId  = PrimitiveIndex();
-    payload.Barycentrics = args.barycentrics;
-#if ASDX_ENABLE_GEOMETRY_ID
-    payload.GeometryId   = GeometryIndex(); // DXR Tier 1.1
-#endif
-    AcceptHitAndEndSearch();
-}
-
-//-----------------------------------------------------------------------------
-//      シャドウレイミス時の処理です.
-//-----------------------------------------------------------------------------
-[shader("miss")]
-void OnShadowMiss(inout RtPayload payload)
-{ payload.Clear(); }
-
-//-----------------------------------------------------------------------------
 //      レイを求めます.
 //-----------------------------------------------------------------------------
 RayDesc CalcRay(float2 pixel, float4x4 view, float4x4 proj, float tmin, float tmax)
@@ -187,16 +146,6 @@ float3 OffsetRay(const float3 p, const float3 n)
         abs(p.x) < origin ? p.x + float_scale * n.x : p_i.x,
         abs(p.y) < origin ? p.y + float_scale * n.y : p_i.y,
         abs(p.z) < origin ? p.z + float_scale * n.z : p_i.z);
-}
-
-//-----------------------------------------------------------------------------
-//      シャドウレイ用のフラグを取得します.
-//-----------------------------------------------------------------------------
-uint GetShadowRayFlag()
-{
-    return RAY_FLAG_SKIP_CLOSEST_HIT_SHADER 
-         | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH
-         | RAY_FLAG_CULL_FRONT_FACING_TRIANGLES;
 }
 
 #endif//RT_COMMON_HLSLI

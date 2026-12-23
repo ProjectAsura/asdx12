@@ -40,3 +40,6 @@
 [submodule "external/OpenXLSX"]
 	path = external/OpenXLSX
 	url = https://codeberg.org/lars_uffmann/OpenXLSX.git
+[submodule "external/DirectX-Headers"]
+	path = external/DirectX-Headers
+	url = https://github.com/microsoft/DirectX-Headers.git
