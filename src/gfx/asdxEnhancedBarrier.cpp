@@ -189,9 +189,9 @@ void EnhancedBarrier::Transition
 }
 
 //-----------------------------------------------------------------------------
-//      エイリアシング前バリアを設定します.
+//      エイリアシングのためにリソースを無効化します.
 //-----------------------------------------------------------------------------
-void EnhancedBarrier::AliasingBefore(ID3D12Resource* pResource, D3D12_RESOURCE_STATES stateBefore)
+void EnhancedBarrier::DeactivateResource(ID3D12Resource* pResource, D3D12_RESOURCE_STATES stateBefore)
 {
     if (!pResource)
         return;
@@ -224,9 +224,9 @@ void EnhancedBarrier::AliasingBefore(ID3D12Resource* pResource, D3D12_RESOURCE_S
 }
 
 //-----------------------------------------------------------------------------
-//      エイリアシング後バリアを設定します.
+//      エイリアシングのためにリソースを有効化します.
 //-----------------------------------------------------------------------------
-void EnhancedBarrier::AliasingAfter(ID3D12Resource* pResource, D3D12_RESOURCE_STATES stateAfter)
+void EnhancedBarrier::ActivateResource(ID3D12Resource* pResource, D3D12_RESOURCE_STATES stateAfter)
 {
     if (!pResource)
         return;

@@ -438,11 +438,9 @@ private:
             auto hr = m_pDevice16->QueryInterface(IID_PPV_ARGS(&pDeviceConfig));
             if (SUCCEEDED(hr))
             {
-                DLOGA("D3D12 SDK Version : %u", sdkVersion);
                 sdkVersion = pDeviceConfig->GetDesc().SDKVersion;
                 pDeviceConfig->Release();
             }
-
             return m_pDevice16->CheckFeatureSupport1(feature, featureSupportData, featureSupportDataSize, sdkVersion);
         }
     #endif//__ID3D12Device16_INTERFACE_DEFINED__
@@ -698,6 +696,11 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         desc.Flags      = D3D12MA::ALLOCATOR_FLAG_DEFAULT_POOLS_NOT_ZEROED;
         desc.pDevice    = m_pDevice.GetPtr();
         desc.pAdapter   = m_pAdapter.GetPtr();
+
+    #ifdef __ID3D12Device16_INTERFACE_DEFINED__
+        if (m_pDevice16.GetPtr() != nullptr)
+            desc.pDevice = m_pDevice16.GetPtr();
+    #endif
 
         auto hr = D3D12MA::CreateAllocator(&desc, m_pAllocator.GetAddress());
         if (FAILED(hr))

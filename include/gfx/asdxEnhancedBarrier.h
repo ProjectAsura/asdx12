@@ -92,16 +92,16 @@ public:
         D3D12_RESOURCE_STATES stateAfter);
 
     //-------------------------------------------------------------------------
-    //! @brief      エイリアシング前バリアを設定します.
+    //! @brief      エイリアシングの為にリソースを無効化します.
     //-------------------------------------------------------------------------
-    void AliasingBefore(
+    void DeactivateResource(
         ID3D12Resource*         pResource,
         D3D12_RESOURCE_STATES   stateBefore);
 
     //-------------------------------------------------------------------------
-    //! @brief      エイリアシング後バリアを設定します.
+    //! @brief      エイリアシングの為にリソースを有効化します.
     //-------------------------------------------------------------------------
-    void AliasingAfter(
+    void ActivateResource(
         ID3D12Resource*         pResource,
         D3D12_RESOURCE_STATES   stateAfter);
 
