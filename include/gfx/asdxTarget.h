@@ -24,14 +24,14 @@ namespace asdx {
 enum TARGET_FLAGS
 {
     TARGET_FLAG_NONE                = 0,            //!< フラグ設定なし.
-    TARGET_FLAG_CREATE_MIP_RTV      = 0x1 << 0,     //!< RTVに対して各ミップごとのディスクリプタを生成する.
-    TARGET_FLAG_CREATE_MIP_DSV      = 0x1 << 1,     //!< DSVに対して各ミップごとのディスクリプタを生成する.
-    TARGET_FLAG_CREATE_MIP_UAV      = 0x1 << 2,     //!< UAVに対して各ミップごとのディスクリプタを生成する.
-    TARGET_FLAG_NO_SRV              = 0x1 << 3,     //!< SRVを作成しない.
-    TARGET_FLAG_ALIASING_RESOURCE   = 0x1 << 4,     //!< エイリアシングリソースとして作成します.
-    TARGET_FLAG_ALLOW_RTV           = 0x1 << 5,     //!< RTVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
-    TARGET_FLAG_ALLOW_DSV           = 0x1 << 6,     //!< DSVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
-    TARGET_FLAG_ALLOW_UAV           = 0x1 << 7,     //!< UAVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
+    TARGET_FLAG_NO_SRV              = 0x1 << 0,     //!< SRVを作成しない.
+    TARGET_FLAG_CREATE_MIP_RTV      = 0x1 << 1,     //!< RTVに対して各ミップごとのディスクリプタを生成する.
+    TARGET_FLAG_CREATE_MIP_DSV      = 0x1 << 2,     //!< DSVに対して各ミップごとのディスクリプタを生成する.
+    TARGET_FLAG_CREATE_MIP_UAV      = 0x1 << 3,     //!< UAVに対して各ミップごとのディスクリプタを生成する.
+    TARGET_FLAG_ALLOW_RTV           = 0x1 << 4,     //!< RTVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
+    TARGET_FLAG_ALLOW_DSV           = 0x1 << 5,     //!< DSVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
+    TARGET_FLAG_ALLOW_UAV           = 0x1 << 6,     //!< UAVを許可します (TARGET_FLAG_ALIASING_RESOURCE 有効時のみ).
+    TARGET_FLAG_ALIASING_RESOURCE   = 0x1 << 7,     //!< エイリアシングリソースとして作成します.
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -128,11 +128,32 @@ public:
     uint16_t GetDepthOrArraySize() const;
 
     //-------------------------------------------------------------------------
+    //! @brief      ミップレベルを取得します.
+    //! 
+    //! @return     ミップレベルを返却します.
+    //-------------------------------------------------------------------------
+    uint16_t GetMipLevels() const;
+
+    //-------------------------------------------------------------------------
     //! @rief       フォーマットを取得します.
     //! 
     //! @return     フォーマットを返却します.
     //-------------------------------------------------------------------------
     DXGI_FORMAT GetFormat() const;
+
+    //-------------------------------------------------------------------------
+    //! @brief      ステートを取得します.
+    //! 
+    //! @return     ステートを返却します.
+    //-------------------------------------------------------------------------
+    D3D12_RESOURCE_STATES GetState() const;
+
+    //-------------------------------------------------------------------------
+    //! @brief      フラグを取得します.
+    //! 
+    //! @return     フラグを返却します.
+    //-------------------------------------------------------------------------
+    uint32_t GetFlags() const;
 
 #if ASDX_ENABLE_SINGLE_THREAD
     //-------------------------------------------------------------------------
@@ -157,13 +178,6 @@ public:
 
         m_PrevState = nextState;
     }
-
-    //-------------------------------------------------------------------------
-    //! @brief      ステートを取得します.
-    //! 
-    //! @return     ステートを返却します.
-    //-------------------------------------------------------------------------
-    D3D12_RESOURCE_STATES GetState() const { return m_PrevState; }
 #endif
 
 protected:
