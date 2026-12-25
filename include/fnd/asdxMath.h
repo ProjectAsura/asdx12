@@ -18,6 +18,8 @@
 #include <bit>
 #endif//_HAS_CXX20
 
+#include <fnd/asdxSwizzle.h>
+
 
 namespace asdx {
 
@@ -559,8 +561,22 @@ public:
     //=========================================================================
     // public variables
     //=========================================================================
-    float x = 0.0f;  //!< X成分です.
-    float y = 0.0f;  //!< Y成分です.
+    union
+    {
+        struct
+        {
+            float x;  //!< X成分です.
+            float y;  //!< Y成分です.
+        };
+        struct
+        {
+            float r;  //!< 赤成分です.
+            float g;  //!< 緑成分です.
+        };
+        float v[2] = {};
+
+        ASDX_DEFINE_VECTOR2_SWIZZLES(Vector2, float);
+    };
 
     //=========================================================================
     // public methods
@@ -569,7 +585,7 @@ public:
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Vector2() = default;
+    Vector2() = default;
 
     //-------------------------------------------------------------------------
     //! @brief      引数付きコンストラクタです.
@@ -1006,9 +1022,24 @@ public:
     //=========================================================================
     // public variables
     //=========================================================================
-    float x = 0.0f;  //!< X成分です.
-    float y = 0.0f;  //!< Y成分です.
-    float z = 0.0f;  //!< Z成分です.
+    union 
+    {
+        struct 
+        {
+            float x;  //!< X成分です.
+            float y;  //!< Y成分です.
+            float z;  //!< Z成分です.
+        };
+        struct
+        {
+            float r;  //!< 赤成分です.
+            float g;  //!< 緑成分です.
+            float b;  //!< 青成分です.
+        };
+        float v[3] = {};
+
+        ASDX_DEFINE_VECTOR3_SWIZZLES(Vector3, float);
+    };
 
     //=========================================================================
     // public methods
@@ -1017,7 +1048,7 @@ public:
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Vector3() = default;
+    Vector3() = default;
 
     //-------------------------------------------------------------------------
     //! @brief      引数付きコンストラクタです.
@@ -1556,10 +1587,26 @@ public:
     //=========================================================================
     // private variables
     //=========================================================================
-    float x = 0.0f;      //!< X成分です.
-    float y = 0.0f;      //!< Y成分です.
-    float z = 0.0f;      //!< Z成分です.
-    float w = 0.0f;      //!< W成分です.
+    union
+    {
+        struct
+        {
+            float x;      //!< X成分です.
+            float y;      //!< Y成分です.
+            float z;      //!< Z成分です.
+            float w;      //!< W成分です.
+        };
+        struct
+        {
+            float r;      //!< 赤成分です.
+            float g;      //!< 緑成分です.
+            float b;      //!< 青成分です.
+            float a;      //!< Alpha成分です.
+        };
+        float v[4];
+
+        ASDX_DEFINE_VECTOR4_SWIZZLES(Vector4, float);
+    };
 
     //=========================================================================
     // public methods
@@ -1568,7 +1615,7 @@ public:
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Vector4() = default;
+    constexpr Vector4() : v{} {}
 
     //-------------------------------------------------------------------------
     //! @brief      引数付きコンストラクタです.
@@ -4894,13 +4941,26 @@ float SpotLumenToCandela(float lm, float outerConeHalfAngle);
 ///////////////////////////////////////////////////////////////////////////////
 struct Unorm2
 {
-    uint8_t     x = 0;
-    uint8_t     y = 0;
+    union
+    {
+        struct 
+        {
+            uint8_t x;
+            uint8_t y;
+        };
+        struct
+        {
+            uint8_t r;
+            uint8_t g;
+        };
+        uint8_t v[2] = {};
+        ASDX_DEFINE_VECTOR2_SWIZZLES(Unorm2, uint8_t);
+    };
 
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Unorm2() = default;
+    Unorm2() = default;
 
     //-------------------------------------------------------------------------
     //! @brief      引数付きコンストラクタです.
@@ -4936,17 +4996,31 @@ struct Unorm2
 ///////////////////////////////////////////////////////////////////////////////
 struct Unorm3
 {
-    uint8_t     x = 0;
-    uint8_t     y = 0;
-    uint8_t     z = 0;
+    union
+    {
+        struct
+        {
+            uint8_t x;
+            uint8_t y;
+            uint8_t z;
+        };
+        struct
+        {
+            uint8_t r;
+            uint8_t g;
+            uint8_t b;
+        };
+        uint8_t v[3] = {};
+        ASDX_DEFINE_VECTOR3_SWIZZLES(Unorm3, uint8_t);
+    };
 
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Unorm3() = default;
+    Unorm3() = default;
 
     //-------------------------------------------------------------------------
-    //! @brief      引数付きコンストラクタです.
+    //! @brief     引数付きコンストラクタです.
     //! 
     //! @param[in]      nx      X成分です.
     //! @param[in]      ny      Y成分です.
@@ -4991,15 +5065,24 @@ struct Unorm3
 ///////////////////////////////////////////////////////////////////////////////
 struct Unorm4
 {
-    uint8_t     x = 0;
-    uint8_t     y = 0;
-    uint8_t     z = 0;
-    uint8_t     w = 0;
+    union
+    {
+        struct
+        {
+            uint8_t x;
+            uint8_t y;
+            uint8_t z;
+            uint8_t w;
+        };
+        uint8_t v[4] = {};
+
+        ASDX_DEFINE_VECTOR4_SWIZZLES(Unorm4, uint8_t);
+    };
 
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    constexpr Unorm4() = default;
+    Unorm4() = default;
 
     //-------------------------------------------------------------------------
     //! @brief      引数付きコンストラクタです.
@@ -5061,10 +5144,23 @@ template<typename T>
 class Element2
 {
 public:
-    T x;
-    T y;
+    union 
+    {
+        struct
+        {
+            T x;
+            T y;
+        };
+        struct
+        {
+            T r;
+            T g;
+        };
+        T v[2] = {};
+        ASDX_DEFINE_VECTOR2_SWIZZLES(Element2<T>, T);
+    };
 
-    constexpr Element2() = default;
+    Element2() = default;
 
     constexpr Element2(T value)
     : x(value), y(value)
@@ -5100,11 +5196,25 @@ template<typename T>
 class Element3
 {
 public:
-    T x;
-    T y;
-    T z;
+    union
+    {
+        struct 
+        {
+            T x;
+            T y;
+            T z;
+        };
+        struct
+        {
+            T r;
+            T g;
+            T b;
+        };
+        T v[3] = {};
+        ASDX_DEFINE_VECTOR3_SWIZZLES(Element3<T>, T);
+    };
 
-    constexpr Element3() = default;
+    Element3() = default;
 
     constexpr Element3(T value)
     : x(value), y(value), z(value)
@@ -5140,12 +5250,27 @@ template<typename T>
 class Element4
 {
 public:
-    T x;
-    T y;
-    T z;
-    T w;
+    union
+    {
+        struct
+        {
+            T x;
+            T y;
+            T z;
+            T w;
+        };
+        struct
+        {
+            T r;
+            T g;
+            T b;
+            T a;
+        };
+        T v[4] = {};;
+        ASDX_DEFINE_VECTOR4_SWIZZLES(Element4<T>, T);
+    };
 
-    constexpr Element4() = default;
+    Element4() = default;
 
     constexpr Element4(T value)
     : x(value), y(value), z(value), w(value)

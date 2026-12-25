@@ -322,6 +322,7 @@
     <ClInclude Include="..\include\fnd\asdxString.h" />
     <ClInclude Include="..\include\fnd\asdxStringPoolView.h" />
     <ClInclude Include="..\include\fnd\asdxStringView.h" />
+    <ClInclude Include="..\include\fnd\asdxSwizzle.h" />
     <ClInclude Include="..\include\fnd\asdxTablet.h" />
     <ClInclude Include="..\include\fnd\asdxThreadPool.h" />
     <ClInclude Include="..\include\fnd\asdxTimeTracker.h" />

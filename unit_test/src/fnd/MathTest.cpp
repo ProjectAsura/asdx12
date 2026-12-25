@@ -61,6 +61,14 @@ TEST(MathTest, ScalarUtilities)
 
 TEST(MathTest, Vector2Operations)
 {
+    asdx::Vector2 swizzleValue(3.0f, 4.0f);
+    const asdx::Vector2 gr = swizzleValue.gr;
+    EXPECT_FLOAT_EQ(gr.x, 4.0f);
+    EXPECT_FLOAT_EQ(gr.y, 3.0f);
+    swizzleValue.gr = asdx::Vector2(5.0f, 6.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.r, 6.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.g, 5.0f);
+
     const asdx::Vector2 a(3.0f, 4.0f);
     const asdx::Vector2 b(-1.0f, 2.0f);
     const auto sum = a + b;
@@ -85,6 +93,22 @@ TEST(MathTest, Vector2Operations)
 
 TEST(MathTest, Vector3Operations)
 {
+    asdx::Vector3 swizzleValue(1.0f, 2.0f, 3.0f);
+    const asdx::Vector3 zyx = swizzleValue.zyx;
+    EXPECT_FLOAT_EQ(zyx.x, 3.0f);
+    EXPECT_FLOAT_EQ(zyx.y, 2.0f);
+    EXPECT_FLOAT_EQ(zyx.z, 1.0f);
+
+    swizzleValue.zyx = asdx::Vector3(4.0f, 5.0f, 6.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.x, 6.0f);
+
+    swizzleValue.rgb = asdx::Vector3(7.0f, 8.0f, 9.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.r, 7.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.g, 8.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.b, 9.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.y, 5.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.z, 4.0f);
+
     const asdx::Vector3 x(1.0f, 0.0f, 0.0f);
     const asdx::Vector3 y(0.0f, 1.0f, 0.0f);
     const auto cross = asdx::Vector3::Cross(x, y);
@@ -111,6 +135,32 @@ TEST(MathTest, Vector3Operations)
 
 TEST(MathTest, VectorInterpolation)
 {
+    asdx::Vector4 swizzleValue(1.0f, 2.0f, 3.0f, 4.0f);
+    const asdx::Vector2 zw = swizzleValue.zw;
+    EXPECT_FLOAT_EQ(zw.x, 3.0f);
+    EXPECT_FLOAT_EQ(zw.y, 4.0f);
+    const asdx::Vector3 yzw = swizzleValue.yzw;
+    EXPECT_FLOAT_EQ(yzw.x, 2.0f);
+    EXPECT_FLOAT_EQ(yzw.y, 3.0f);
+    EXPECT_FLOAT_EQ(yzw.z, 4.0f);
+    const asdx::Vector4 wzyx = swizzleValue.wzyx;
+    EXPECT_FLOAT_EQ(wzyx.x, 4.0f);
+    EXPECT_FLOAT_EQ(wzyx.y, 3.0f);
+    EXPECT_FLOAT_EQ(wzyx.z, 2.0f);
+    EXPECT_FLOAT_EQ(wzyx.w, 1.0f);
+
+    swizzleValue.wzyx = asdx::Vector4(5.0f, 6.0f, 7.0f, 8.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.x, 8.0f);
+
+    swizzleValue.rgba = asdx::Vector4(9.0f, 10.0f, 11.0f, 12.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.r, 9.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.g, 10.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.b, 11.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.a, 12.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.y, 7.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.z, 6.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.w, 5.0f);
+
     const asdx::Vector4 a(0.0f, 2.0f, 4.0f, 6.0f);
     const asdx::Vector4 b(10.0f, 12.0f, 14.0f, 16.0f);
     const auto value = asdx::Vector4::Lerp(a, b, 0.25f);
