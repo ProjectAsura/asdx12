@@ -602,7 +602,10 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
             ELOGA("Error : QueryInterface() Failed. errcode = 0x%x", hr);
             m_pDevice16.Reset();
         }
-        m_pDevice16->SetName(L"asdxDevice16");
+        else
+        {
+            m_pDevice16->SetName(L"asdxDevice16");
+        }
     #endif//__ID3D12Device16_INTERFACE_DEFINED__
 
         // ID3D12InfoQueueに変換.

@@ -433,7 +433,7 @@ bool ModelViewer::OnInit()
         param.AlphaCutOff   = 0.0f;
 
         asdx::StringView views[4] = {
-            "default.BaseColor",
+            "default.OpaqueWhite",
             "default.Normal",
             "default.Orm",
             "default.TransparentBlack",
@@ -1094,7 +1094,7 @@ void ModelViewer::RecreateModel()
         asdx::ModelBinary bin;
         bin.Load(std::move(copyBinary));
 
-        if (!asdx::Model::Create(bin, &pModel))
+        if (!asdx::Model::Create(bin, asdx::BUFFER_OPTION_NONE, &pModel))
         {
             ELOGA("Error : Model::Create() Failed.");
             return;
@@ -1442,7 +1442,7 @@ bool ModelViewer::CreateAxis(float length)
         LineVertex( asdx::Vector3( 0.0f,   0.0f, length ), asdx::Vector4( 0.0f, 0.0f, 1.0f, 1.0f ) )
     };
 
-    if (!m_AxisVertexBuffer.Init(sizeof(LineVertex) * 6, sizeof(LineVertex)))
+    if (!m_AxisVertexBuffer.Init(sizeof(LineVertex) * 6, sizeof(LineVertex), asdx::BUFFER_OPTION_NONE))
     {
         ELOGA("Error : VertexBuffer::Init() Failed.");
         return false;
@@ -1501,7 +1501,7 @@ bool ModelViewer::CreateGrid(float step, uint32_t count)
         idx++;
     }
 
-    auto ret = m_GridVertexBuffer.Init(sizeof(LineVertex) * vertexCount, sizeof(LineVertex));
+    auto ret = m_GridVertexBuffer.Init(sizeof(LineVertex) * vertexCount, sizeof(LineVertex), asdx::BUFFER_OPTION_NONE);
     if (!ret)
     {
         ELOGA("Error : VertexBuffer::Init() Failed.");

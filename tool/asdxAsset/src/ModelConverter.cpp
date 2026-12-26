@@ -1060,7 +1060,7 @@ void ParseMaterial
         if (mtbConvert)
         {
             if (baseColorMap.empty())
-                baseColorMap = "default.BaseColor";
+                baseColorMap = "default.OpaqueWhite";
             if (normalMap.empty())
                 normalMap = "default.Normal";
             if (ormMap.empty())
@@ -1264,7 +1264,7 @@ bool ModelConverter::Convert
     // 入力ディレクトリを取得.
     std::string inputDir = std::filesystem::path(path).parent_path().string();
 
-    if (!convertTexture)
+    if (convertTexture)
     {
         auto dir = std::filesystem::path(inputDir + "\\textures");
 
@@ -1276,7 +1276,7 @@ bool ModelConverter::Convert
         }
     }
 
-    if (!convertMaterial)
+    if (convertMaterial)
     {
         auto dir = std::filesystem::path(inputDir + "\\materials");
 

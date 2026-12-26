@@ -622,29 +622,49 @@ void ModelViewer::DrawMaterialTab()
             ImGui::EndTable();
             ImGui::Separator();
 
-            auto  baseColorMap  = mtl.Textures[MaterialConverter::kBaseColorMapIndex];
-            auto  baseColorPath = (IsNullOrEmpty(baseColorMap) ? "NONE" : baseColorMap.c_str());
-            auto& baseColorTex  = m_Materials[i]->GetTexture(MaterialConverter::kBaseColorMapIndex);
-            DrawTextureInfo(asdx::ToChar(u8"ベースカラーマップ"), baseColorPath, baseColorTex);
-            ImGui::Separator();
+            if (mtl.Textures.empty() || m_Materials.empty())
+            {
+                auto bc  = asdx::TextureManager::Instance().GetOrCreate("default.OpaqueWhite");
+                auto n   = asdx::TextureManager::Instance().GetOrCreate("default.Normal");
+                auto orm = asdx::TextureManager::Instance().GetOrCreate("default.Orm");
+                auto e   = asdx::TextureManager::Instance().GetOrCreate("default.TransparentBlack");
 
-            auto  normalMap  = mtl.Textures[MaterialConverter::kNormalMapIndex];
-            auto  normalPath = (IsNullOrEmpty(normalMap) ? "NONE" : normalMap.c_str());
-            auto& normalTex  = m_Materials[i]->GetTexture(MaterialConverter::kNormalMapIndex);
-            DrawTextureInfo(asdx::ToChar(u8"法線マップ"), normalPath, normalTex);
-            ImGui::Separator();
+                DrawTextureInfo(asdx::ToChar(u8"ベースカラーマップ"), "NONE", bc);
+                DrawTextureInfo(asdx::ToChar(u8"法線マップ"), "NONE", n);
+                DrawTextureInfo(asdx::ToChar(u8"ORMマップ"), "NONE", orm);
+                DrawTextureInfo(asdx::ToChar(u8"エミッシブマップ"), "NONE", e);
 
-            auto  ormMap  = mtl.Textures[MaterialConverter::kOrmMapIndex];
-            auto  ormPath = (IsNullOrEmpty(ormMap) ? "NONE" : ormMap.c_str());
-            auto& ormTex  = m_Materials[i]->GetTexture(MaterialConverter::kOrmMapIndex);
-            DrawTextureInfo(asdx::ToChar(u8"ORMマップ"), ormPath, ormTex);
-            ImGui::Separator();
+                bc .Reset();
+                n  .Reset();
+                orm.Reset();
+                e  .Reset();
+            }
+            else
+            {
+                auto  baseColorMap  = mtl.Textures[MaterialConverter::kBaseColorMapIndex];
+                auto  baseColorPath = (IsNullOrEmpty(baseColorMap) ? "NONE" : baseColorMap.c_str());
+                auto& baseColorTex  = m_Materials[i]->GetTexture(MaterialConverter::kBaseColorMapIndex);
+                DrawTextureInfo(asdx::ToChar(u8"ベースカラーマップ"), baseColorPath, baseColorTex);
+                ImGui::Separator();
 
-            auto  emissiveMap  = mtl.Textures[MaterialConverter::kEmissiveMapIndex];
-            auto  emissivePath = (IsNullOrEmpty(emissiveMap) ? "NONE" : emissiveMap.c_str());
-            auto& emissiveTex  = m_Materials[i]->GetTexture(MaterialConverter::kEmissiveMapIndex);
-            DrawTextureInfo(asdx::ToChar(u8"エミッシブマップ"), emissivePath, emissiveTex);
-            //ImGui::Separator();
+                auto  normalMap  = mtl.Textures[MaterialConverter::kNormalMapIndex];
+                auto  normalPath = (IsNullOrEmpty(normalMap) ? "NONE" : normalMap.c_str());
+                auto& normalTex  = m_Materials[i]->GetTexture(MaterialConverter::kNormalMapIndex);
+                DrawTextureInfo(asdx::ToChar(u8"法線マップ"), normalPath, normalTex);
+                ImGui::Separator();
+
+                auto  ormMap  = mtl.Textures[MaterialConverter::kOrmMapIndex];
+                auto  ormPath = (IsNullOrEmpty(ormMap) ? "NONE" : ormMap.c_str());
+                auto& ormTex  = m_Materials[i]->GetTexture(MaterialConverter::kOrmMapIndex);
+                DrawTextureInfo(asdx::ToChar(u8"ORMマップ"), ormPath, ormTex);
+                ImGui::Separator();
+
+                auto  emissiveMap  = mtl.Textures[MaterialConverter::kEmissiveMapIndex];
+                auto  emissivePath = (IsNullOrEmpty(emissiveMap) ? "NONE" : emissiveMap.c_str());
+                auto& emissiveTex  = m_Materials[i]->GetTexture(MaterialConverter::kEmissiveMapIndex);
+                DrawTextureInfo(asdx::ToChar(u8"エミッシブマップ"), emissivePath, emissiveTex);
+                //ImGui::Separator();
+            }
 
             ImGui::PopID();
         }

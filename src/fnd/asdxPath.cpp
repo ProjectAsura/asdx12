@@ -148,7 +148,7 @@ bool SearchFilePath(const fs::path& filePath, fs::path& result)
 //-----------------------------------------------------------------------------
 //      特定ディレクトリ下の指定拡張子を持つファイルリストを取得します.
 //-----------------------------------------------------------------------------
-bool SearchFilesA(const fs::path& directory, const char* ext, std::list<fs::path>& result)
+bool SearchFiles(const fs::path& directory, const char* ext, std::list<fs::path>& result)
 {
     WIN32_FIND_DATAA find;
 
@@ -518,5 +518,23 @@ bool DeleteDir(const fs::path& path)
     FindClose(handle);
     return (RemoveDirectoryA(path.string().c_str()) != FALSE);
 }
+
+//-----------------------------------------------------------------------------
+//      ディレクトリを作成します.
+//-----------------------------------------------------------------------------
+bool MakeDir(const fs::path& path)
+{ return fs::create_directory(path); }
+
+//-----------------------------------------------------------------------------
+//      ディレクトリの存在確認をします.
+//-----------------------------------------------------------------------------
+bool IsExistDir(const fs::path& path)
+{ return fs::exists(path) && fs::is_directory(path); }
+
+//-----------------------------------------------------------------------------
+//      ファイルの存在確認をします.
+//-----------------------------------------------------------------------------
+bool IsExistFile(const fs::path& path)
+{ return fs::exists(path) && fs::is_regular_file(path); }
 
 } // namespace asdx
