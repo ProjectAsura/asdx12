@@ -8,6 +8,7 @@
 // Includes
 //-----------------------------------------------------------------------------
 #include <fnd/asdxMath.h>
+#include <fnd/asdxHlslMath.h>
 
 TEST(MathTest, ScalarFunctions)
 {
@@ -59,6 +60,62 @@ TEST(MathTest, ScalarUtilities)
     EXPECT_FALSE(asdx::IsPowerOf2(0u));
 }
 
+TEST(MathTest, HlslVectorFunctions)
+{
+    const asdx::Vector2 value2(-1.5f, 0.5f);
+    EXPECT_FALSE(asdx::Vector2::All(value2));
+    EXPECT_FALSE(asdx::Vector2::Any(value2));
+    EXPECT_FALSE(asdx::Vector2::All(asdx::Vector2(0.0f, 0.5f)));
+    EXPECT_TRUE(asdx::Vector2::Any(asdx::Vector2(0.0f, 0.0f)));
+    const auto rounded2 = asdx::Vector2::RoundToEven(value2);
+    EXPECT_FLOAT_EQ(rounded2.x, -2.0f);
+    EXPECT_FLOAT_EQ(rounded2.y, 0.0f);
+    const auto fraction2 = asdx::Vector2::Frac(asdx::Vector2(-1.25f, 1.25f));
+    EXPECT_FLOAT_EQ(fraction2.x, 0.75f);
+    EXPECT_FLOAT_EQ(fraction2.y, 0.25f);
+    asdx::Vector2 sine2, cosine2;
+    asdx::Vector2::SinCos(asdx::Vector2(0.0f, asdx::F_PIDIV2), sine2, cosine2);
+    EXPECT_FLOAT_EQ(sine2.x, 0.0f);
+    EXPECT_FLOAT_EQ(sine2.y, 1.0f);
+    EXPECT_FLOAT_EQ(cosine2.x, 1.0f);
+    EXPECT_NEAR(cosine2.y, 0.0f, 1.0e-6f);
+    const auto mad2 = asdx::Vector2::Mad(asdx::Vector2(2.0f, 3.0f), asdx::Vector2(4.0f, 5.0f), asdx::Vector2(6.0f, 7.0f));
+    EXPECT_FLOAT_EQ(mad2.x, 14.0f);
+    EXPECT_FLOAT_EQ(mad2.y, 22.0f);
+
+    const asdx::Vector3 value3(-1.5f, 0.5f, 2.0f);
+    EXPECT_FALSE(asdx::Vector3::All(value3));
+    EXPECT_FALSE(asdx::Vector3::Any(value3));
+    EXPECT_FALSE(asdx::Vector3::All(asdx::Vector3(-1.5f, 0.0f, 2.0f)));
+    EXPECT_TRUE(asdx::Vector3::Any(asdx::Vector3(0.0f)));
+    EXPECT_TRUE(asdx::Vector3::All(asdx::Vector3(0.0f)));
+    const auto rounded3 = asdx::Vector3::RoundToEven(value3);
+    EXPECT_FLOAT_EQ(rounded3.x, -2.0f);
+    EXPECT_FLOAT_EQ(rounded3.y, 0.0f);
+    EXPECT_FLOAT_EQ(rounded3.z, 2.0f);
+    const auto fraction3 = asdx::Vector3::Frac(asdx::Vector3(-1.25f, 1.25f, -2.75f));
+    EXPECT_FLOAT_EQ(fraction3.x, 0.75f);
+    EXPECT_FLOAT_EQ(fraction3.y, 0.25f);
+    EXPECT_FLOAT_EQ(fraction3.z, 0.25f);
+
+    const asdx::Vector4 value4(-1.5f, 0.5f, 2.0f, -3.0f);
+    EXPECT_FALSE(asdx::Vector4::All(value4));
+    EXPECT_FALSE(asdx::Vector4::Any(value4));
+    EXPECT_FALSE(asdx::Vector4::All(asdx::Vector4(-1.5f, 0.0f, 2.0f, -3.0f)));
+    EXPECT_TRUE(asdx::Vector4::Any(asdx::Vector4(0.0f)));
+    EXPECT_TRUE(asdx::Vector4::All(asdx::Vector4(0.0f)));
+    const auto rounded4 = asdx::Vector4::RoundToEven(value4);
+    EXPECT_FLOAT_EQ(rounded4.x, -2.0f);
+    EXPECT_FLOAT_EQ(rounded4.y, 0.0f);
+    EXPECT_FLOAT_EQ(rounded4.z, 2.0f);
+    EXPECT_FLOAT_EQ(rounded4.w, -3.0f);
+    const auto sign4 = asdx::Vector4::Sign(asdx::Vector4(-2.0f, 0.0f, 3.0f, -4.0f));
+    EXPECT_FLOAT_EQ(sign4.x, -1.0f);
+    EXPECT_FLOAT_EQ(sign4.y, 0.0f);
+    EXPECT_FLOAT_EQ(sign4.z, 1.0f);
+    EXPECT_FLOAT_EQ(sign4.w, -1.0f);
+}
+
 TEST(MathTest, Vector2Operations)
 {
     asdx::Vector2 swizzleValue(3.0f, 4.0f);
@@ -106,8 +163,8 @@ TEST(MathTest, Vector3Operations)
     EXPECT_FLOAT_EQ(swizzleValue.r, 7.0f);
     EXPECT_FLOAT_EQ(swizzleValue.g, 8.0f);
     EXPECT_FLOAT_EQ(swizzleValue.b, 9.0f);
-    EXPECT_FLOAT_EQ(swizzleValue.y, 5.0f);
-    EXPECT_FLOAT_EQ(swizzleValue.z, 4.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.y, 8.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.z, 9.0f);
 
     const asdx::Vector3 x(1.0f, 0.0f, 0.0f);
     const asdx::Vector3 y(0.0f, 1.0f, 0.0f);
@@ -157,9 +214,9 @@ TEST(MathTest, VectorInterpolation)
     EXPECT_FLOAT_EQ(swizzleValue.g, 10.0f);
     EXPECT_FLOAT_EQ(swizzleValue.b, 11.0f);
     EXPECT_FLOAT_EQ(swizzleValue.a, 12.0f);
-    EXPECT_FLOAT_EQ(swizzleValue.y, 7.0f);
-    EXPECT_FLOAT_EQ(swizzleValue.z, 6.0f);
-    EXPECT_FLOAT_EQ(swizzleValue.w, 5.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.y, 10.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.z, 11.0f);
+    EXPECT_FLOAT_EQ(swizzleValue.w, 12.0f);
 
     const asdx::Vector4 a(0.0f, 2.0f, 4.0f, 6.0f);
     const asdx::Vector4 b(10.0f, 12.0f, 14.0f, 16.0f);
@@ -424,6 +481,56 @@ TEST(MathTest, QuadAndUnorm)
     EXPECT_EQ(rgba.y, 0x34);
     EXPECT_EQ(rgba.z, 0x56);
     EXPECT_EQ(rgba.w, 0x78);
+}
+
+TEST(MathTest, HlslMul)
+{
+    EXPECT_FLOAT_EQ(mul(float2(1.0f, 2.0f), float2(3.0f, 4.0f)), 11.0f);
+    EXPECT_FLOAT_EQ(mul(float3(1.0f, 2.0f, 3.0f), float3(4.0f, 5.0f, 6.0f)), 32.0f);
+    EXPECT_FLOAT_EQ(mul(float4(1.0f, 2.0f, 3.0f, 4.0f), float4(5.0f, 6.0f, 7.0f, 8.0f)), 70.0f);
+
+    const float4x3 matrix43(
+        1.0f, 2.0f, 3.0f,
+        4.0f, 5.0f, 6.0f,
+        7.0f, 8.0f, 9.0f,
+        10.0f, 11.0f, 12.0f);
+    const auto rowVectorProduct = mul(float4(1.0f, 2.0f, 3.0f, 4.0f), matrix43);
+    EXPECT_FLOAT_EQ(rowVectorProduct.x, 70.0f);
+    EXPECT_FLOAT_EQ(rowVectorProduct.y, 80.0f);
+    EXPECT_FLOAT_EQ(rowVectorProduct.z, 90.0f);
+
+    const auto columnVectorProduct = mul(matrix43, float3(1.0f, 2.0f, 3.0f));
+    EXPECT_FLOAT_EQ(columnVectorProduct.x, 14.0f);
+    EXPECT_FLOAT_EQ(columnVectorProduct.y, 32.0f);
+    EXPECT_FLOAT_EQ(columnVectorProduct.z, 50.0f);
+    EXPECT_FLOAT_EQ(columnVectorProduct.w, 68.0f);
+
+    const auto scalarProduct = mul(2.0f, float3(1.0f, 2.0f, 3.0f));
+    EXPECT_FLOAT_EQ(scalarProduct.x, 2.0f);
+    EXPECT_FLOAT_EQ(scalarProduct.y, 4.0f);
+    EXPECT_FLOAT_EQ(scalarProduct.z, 6.0f);
+
+    const float4x4 matrix44(
+        1.0f, 2.0f, 3.0f, 4.0f,
+        5.0f, 6.0f, 7.0f, 8.0f,
+        9.0f, 10.0f, 11.0f, 12.0f,
+        13.0f, 14.0f, 15.0f, 16.0f);
+    const auto rowVectorProduct44 = mul(float4(1.0f, 2.0f, 3.0f, 4.0f), matrix44);
+    EXPECT_FLOAT_EQ(rowVectorProduct44.x, 90.0f);
+    EXPECT_FLOAT_EQ(rowVectorProduct44.y, 100.0f);
+    EXPECT_FLOAT_EQ(rowVectorProduct44.z, 110.0f);
+    EXPECT_FLOAT_EQ(rowVectorProduct44.w, 120.0f);
+
+    const auto matrixVectorProduct = mul(matrix44, float4(1.0f, 2.0f, 3.0f, 4.0f));
+    EXPECT_FLOAT_EQ(matrixVectorProduct.x, 30.0f);
+    EXPECT_FLOAT_EQ(matrixVectorProduct.y, 70.0f);
+    EXPECT_FLOAT_EQ(matrixVectorProduct.z, 110.0f);
+    EXPECT_FLOAT_EQ(matrixVectorProduct.w, 150.0f);
+
+    const auto matrixProduct = mul(float4x4::CreateIdentity(), matrix43);
+    EXPECT_FLOAT_EQ(matrixProduct._11, matrix43._11);
+    EXPECT_FLOAT_EQ(matrixProduct._23, matrix43._23);
+    EXPECT_FLOAT_EQ(matrixProduct._41, matrix43._41);
 }
 
 TEST(MathTest, OrthonormalBasisAndIntersection)

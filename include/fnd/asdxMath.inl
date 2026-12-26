@@ -10,6 +10,23 @@ namespace asdx {
 namespace math {
 
 //-----------------------------------------------------------------------------
+//      HLSL互換となるように偶数丸めします.
+//-----------------------------------------------------------------------------
+inline float RoundToEven(float value)
+{
+    if (!std::isfinite(value))
+    { return value; }
+
+    const auto lower = std::floor(value);
+    const auto fraction = value - lower;
+    auto rounded = lower;
+    if (fraction > 0.5f || (fraction == 0.5f && std::fmod(lower, 2.0f) != 0.0f))
+    { rounded = lower + 1.0f; }
+
+    return (rounded == 0.0f) ? std::copysign(0.0f, value) : rounded;
+}
+
+//-----------------------------------------------------------------------------
 //      3次方程式を解きます.
 //-----------------------------------------------------------------------------
 inline bool SolveCubic(float e, float f, float g, float* t, float* u, float* v)
@@ -863,6 +880,285 @@ inline Vector2 Vector2::Abs(const Vector2& value)
 }
 
 //-----------------------------------------------------------------------------
+//      全ての成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector2::All(const Vector2& value)
+{ 
+    return asdx::IsZero(value.x) 
+        && asdx::IsZero(value.y);
+}
+
+//-----------------------------------------------------------------------------
+//      いずれかの成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector2::Any(const Vector2& value)
+{
+    return asdx::IsZero(value.x)
+        || asdx::IsZero(value.y);
+}
+
+//-----------------------------------------------------------------------------
+//      正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Sin(const Vector2& value)
+{
+    return Vector2(
+        std::sin(value.x),
+        std::sin(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Cos(const Vector2& value)
+{
+    return Vector2(
+        std::cos(value.x),
+        std::cos(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      正弦と余弦を求めます.
+//-----------------------------------------------------------------------------
+inline void Vector2::SinCos(const Vector2& value, Vector2& s, Vector2& c)
+{
+    s = Sin(value);
+    c = Cos(value);
+}
+
+//-----------------------------------------------------------------------------
+//      正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Tan(const Vector2& value)
+{
+    return Vector2(
+        std::tan(value.x),
+        std::tan(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Asin(const Vector2& value)
+{
+    return Vector2(
+        std::asin(value.x),
+        std::asin(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      逆余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Acos(const Vector2& value)
+{
+    return Vector2(
+        std::acos(value.x),
+        std::acos(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Atan(const Vector2& value)
+{
+    return Vector2(
+        std::atan(value.x),
+        std::atan(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      ２つの引数から逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Atan2(const Vector2& b, const Vector2& a)
+{
+    return Vector2(
+        std::atan2(b.x, a.x),
+        std::atan2(b.y, a.y));
+}
+
+//-----------------------------------------------------------------------------
+//      切り上げます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Ceil(const Vector2& value)
+{
+    return Vector2(
+        std::ceil(value.x),
+        std::ceil(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      切り下げます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Floor(const Vector2& value)
+{
+    return Vector2(
+        std::floor(value.x),
+        std::floor(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      近い整数に丸めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Round(const Vector2& value)
+{
+    return Vector2(
+        std::round(value.x),
+        std::round(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      HLSL互換の round() 処理を行います.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::RoundToEven(const Vector2& value)
+{
+    return Vector2(
+        math::RoundToEven(value.x),
+        math::RoundToEven(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      小数部を取得します.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Frac(const Vector2& value)
+{
+    return Vector2(
+        value.x - std::floor(value.x),
+        value.y - std::floor(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      剰余計算を行います.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Fmod(const Vector2& a, const Vector2& b)
+{
+    return Vector2(
+        std::fmod(a.x, b.x),
+        std::fmod(a.y, b.y));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数の指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Exp(const Vector2& value)
+{
+    return Vector2(
+        std::exp(value.x),
+        std::exp(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Exp2(const Vector2& value)
+{
+    return Vector2(
+        std::exp2(value.x),
+        std::exp2(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Log(const Vector2& value)
+{
+    return Vector2(
+        std::log(value.x),
+        std::log(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      常用対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Log10(const Vector2& value)
+{
+    return Vector2(
+        std::log10(value.x),
+        std::log10(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Log2(const Vector2& value)
+{
+    return Vector2(
+        std::log2(value.x),
+        std::log2(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      べき乗を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Pow(const Vector2& a, const Vector2& b)
+{
+    return Vector2(
+        std::pow(a.x, b.x),
+        std::pow(a.y, b.y));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根の逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Rsqrt(const Vector2& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    return Vector2(
+        1.0f / std::sqrt(value.x),
+        1.0f / std::sqrt(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Sqrt(const Vector2& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    return Vector2(
+        std::sqrt(value.x),
+        std::sqrt(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Rcp(const Vector2& value)
+{
+    assert(!IsZero(value.x));
+    assert(!IsZero(value.y));
+    return Vector2(
+        1.0f / value.x,
+        1.0f / value.y);
+}
+
+//-----------------------------------------------------------------------------
+//      整数部を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Trunc(const Vector2& value)
+{
+    return Vector2(
+        std::trunc(value.x),
+        std::trunc(value.y));
+}
+
+//-----------------------------------------------------------------------------
+//      積和演算を行います.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Mad(const Vector2& a, const Vector2& b, const Vector2& c)
+{ return a * b + c; }
+
+//-----------------------------------------------------------------------------
+//      符号を求めます.
+//-----------------------------------------------------------------------------
+inline Vector2 Vector2::Sign(const Vector2& value)
+{ 
+    return Vector2(
+        asdx::Sign(value.x),
+        asdx::Sign(value.y));
+}
+
+//-----------------------------------------------------------------------------
 //      各成分の値を制限します.
 //-----------------------------------------------------------------------------
 inline Vector2 Vector2::Clamp(const Vector2& v, const Vector2& mini, const Vector2& maxi)
@@ -1003,7 +1299,7 @@ inline Vector2 Vector2::Refract(const Vector2& i, const Vector2& n, float eta)
 {
     auto cosi   = (-i.x * n.x) + (-i.y * n.y);
     auto cost2  = 1.0f - eta * eta * (1.0f - cosi * cosi);
-    auto sign   = Sign(cost2 );
+    auto sign   = asdx::Sign(cost2 );
     auto sqrtC2 = sqrtf(fabs(cost2 ) );
     auto coeff  = eta * cosi - sqrtC2;
 
@@ -1419,6 +1715,314 @@ inline Vector3 Vector3::Abs(const Vector3& value)
 }
 
 //-----------------------------------------------------------------------------
+//      全ての成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector3::All(const Vector3& value)
+{
+    return asdx::IsZero(value.x) 
+        && asdx::IsZero(value.y)
+        && asdx::IsZero(value.z);
+}
+
+//-----------------------------------------------------------------------------
+//      いずれかの成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector3::Any(const Vector3& value)
+{ 
+    return asdx::IsZero(value.x)
+        || asdx::IsZero(value.y)
+        || asdx::IsZero(value.z);
+}
+
+//-----------------------------------------------------------------------------
+//      正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Sin(const Vector3& value)
+{
+    return Vector3(
+        std::sin(value.x),
+        std::sin(value.y),
+        std::sin(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Cos(const Vector3& value)
+{
+    return Vector3(
+        std::cos(value.x),
+        std::cos(value.y),
+        std::cos(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      正弦と余弦を求めます.
+//-----------------------------------------------------------------------------
+inline void Vector3::SinCos(const Vector3& value, Vector3& s, Vector3& c)
+{
+    s = Sin(value);
+    c = Cos(value);
+}
+
+//-----------------------------------------------------------------------------
+//      正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Tan(const Vector3& value)
+{
+    return Vector3(
+        std::tan(value.x),
+        std::tan(value.y),
+        std::tan(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Asin(const Vector3& value)
+{
+    return Vector3(
+        std::asin(value.x),
+        std::asin(value.y),
+        std::asin(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      逆余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Acos(const Vector3& value)
+{
+    return Vector3(
+        std::acos(value.x),
+        std::acos(value.y),
+        std::acos(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Atan(const Vector3& value)
+{
+    return Vector3(
+        std::atan(value.x),
+        std::atan(value.y),
+        std::atan(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      ２つの引数から逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Atan2(const Vector3& b, const Vector3& a)
+{
+    return Vector3(
+        std::atan2(b.x, a.x),
+        std::atan2(b.y, a.y),
+        std::atan2(b.z, a.z));
+}
+
+//-----------------------------------------------------------------------------
+//      切り上げます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Ceil(const Vector3& value)
+{
+    return Vector3(
+        std::ceil(value.x),
+        std::ceil(value.y),
+        std::ceil(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      切り下げます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Floor(const Vector3& value)
+{
+    return Vector3(
+        std::floor(value.x),
+        std::floor(value.y),
+        std::floor(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      近い整数に丸めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Round(const Vector3& value)
+{
+    return Vector3(
+        std::round(value.x),
+        std::round(value.y),
+        std::round(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      HLSL互換の round() 処理を行います.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::RoundToEven(const Vector3& value)
+{
+    return Vector3(
+        math::RoundToEven(value.x),
+        math::RoundToEven(value.y),
+        math::RoundToEven(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      小数部を取得します.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Frac(const Vector3& value)
+{
+    return Vector3(
+        value.x - std::floor(value.x),
+        value.y - std::floor(value.y),
+        value.z - std::floor(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      剰余計算を行います.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Fmod(const Vector3& a, const Vector3& b)
+{
+    return Vector3(
+        std::fmod(a.x, b.x),
+        std::fmod(a.y, b.y),
+        std::fmod(a.z, b.z));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数の指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Exp(const Vector3& value)
+{
+    return Vector3(
+        std::exp(value.x),
+        std::exp(value.y),
+        std::exp(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Exp2(const Vector3& value)
+{
+    return Vector3(
+        std::exp2(value.x),
+        std::exp2(value.y),
+        std::exp2(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Log(const Vector3& value)
+{
+    return Vector3(
+        std::log(value.x),
+        std::log(value.y),
+        std::log(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      常用対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Log10(const Vector3& value)
+{
+    return Vector3(
+        std::log10(value.x),
+        std::log10(value.y),
+        std::log10(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Log2(const Vector3& value)
+{
+    return Vector3(
+        std::log2(value.x),
+        std::log2(value.y),
+        std::log2(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      べき乗を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Pow(const Vector3& a, const Vector3& b)
+{
+    return Vector3(
+        std::pow(a.x, b.x),
+        std::pow(a.y, b.y),
+        std::pow(a.z, b.z));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根の逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Rsqrt(const Vector3& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    assert(value.z > 0.0f);
+    return Vector3(
+        1.0f / std::sqrt(value.x),
+        1.0f / std::sqrt(value.y),
+        1.0f / std::sqrt(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Sqrt(const Vector3& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    assert(value.z > 0.0f);
+    return Vector3(
+        std::sqrt(value.x),
+        std::sqrt(value.y),
+        std::sqrt(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Rcp(const Vector3& value)
+{
+    assert(!IsZero(value.x));
+    assert(!IsZero(value.y));
+    assert(!IsZero(value.z));
+    return Vector3(
+        1.0f / value.x,
+        1.0f / value.y,
+        1.0f / value.z);
+}
+
+//-----------------------------------------------------------------------------
+//      整数部を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Trunc(const Vector3& value)
+{
+    return Vector3(
+        std::trunc(value.x),
+        std::trunc(value.y),
+        std::trunc(value.z));
+}
+
+//-----------------------------------------------------------------------------
+//      積和演算を行います.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Mad(const Vector3& a, const Vector3& b, const Vector3& c)
+{ return a * b + c; }
+
+//-----------------------------------------------------------------------------
+//      符号を求めます.
+//-----------------------------------------------------------------------------
+inline Vector3 Vector3::Sign(const Vector3& value)
+{ 
+    return Vector3(
+        asdx::Sign(value.x),
+        asdx::Sign(value.y),
+        asdx::Sign(value.z));
+}
+
+//-----------------------------------------------------------------------------
 //      各成分の値を制限します.
 //-----------------------------------------------------------------------------
 inline Vector3 Vector3::Clamp(const Vector3& value, const Vector3& mini, const Vector3& maxi)
@@ -1620,8 +2224,8 @@ inline Vector3 Vector3::Refract(const Vector3& i, const Vector3& n, float eta)
 {
     auto cosi   = (-i.x * n.x ) + (-i.y * n.y ) + (-i.z * n.z );
     auto cost2  = 1.0f - eta * eta * (1.0f - cosi * cosi );
-    auto sign   = Sign(cost2 );
-    auto sqrtC2 = sqrtf(fabs(cost2 ) );
+    auto sign   = asdx::Sign(cost2);
+    auto sqrtC2 = sqrtf(fabs(cost2));
     auto coeff  = eta * cosi - sqrtC2;
 
     return Vector3(
@@ -2147,6 +2751,343 @@ inline Vector4 Vector4::Abs(const Vector4& value)
         fabs(value.y),
         fabs(value.z),
         fabs(value.w) );
+}
+
+//-----------------------------------------------------------------------------
+//      全ての成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector4::All(const Vector4& value)
+{
+    return asdx::IsZero(value.x) 
+        && asdx::IsZero(value.y)
+        && asdx::IsZero(value.z)
+        && asdx::IsZero(value.w);
+}
+
+//-----------------------------------------------------------------------------
+//      いずれかの成分がゼロかどうかチェックします.
+//-----------------------------------------------------------------------------
+inline bool Vector4::Any(const Vector4& value)
+{ 
+    return asdx::IsZero(value.x)
+        || asdx::IsZero(value.y)
+        || asdx::IsZero(value.z)
+        || asdx::IsZero(value.w);
+}
+
+//-----------------------------------------------------------------------------
+//      正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Sin(const Vector4& value)
+{
+    return Vector4(
+        std::sin(value.x),
+        std::sin(value.y),
+        std::sin(value.z),
+        std::sin(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Cos(const Vector4& value)
+{
+    return Vector4(
+        std::cos(value.x),
+        std::cos(value.y),
+        std::cos(value.z),
+        std::cos(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      正弦と余弦を求めます.
+//-----------------------------------------------------------------------------
+inline void Vector4::SinCos(const Vector4& value, Vector4& s, Vector4& c)
+{
+    s = Sin(value);
+    c = Cos(value);
+}
+
+//-----------------------------------------------------------------------------
+//      正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Tan(const Vector4& value)
+{
+    return Vector4(
+        std::tan(value.x),
+        std::tan(value.y),
+        std::tan(value.z),
+        std::tan(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Asin(const Vector4& value)
+{
+    return Vector4(
+        std::asin(value.x),
+        std::asin(value.y),
+        std::asin(value.z),
+        std::asin(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      逆余弦を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Acos(const Vector4& value)
+{
+    return Vector4(
+        std::acos(value.x),
+        std::acos(value.y),
+        std::acos(value.z),
+        std::acos(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Atan(const Vector4& value)
+{
+    return Vector4(
+        std::atan(value.x),
+        std::atan(value.y),
+        std::atan(value.z),
+        std::atan(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      ２つの引数から逆正接を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Atan2(const Vector4& b, const Vector4& a)
+{
+    return Vector4(
+        std::atan2(b.x, a.x),
+        std::atan2(b.y, a.y),
+        std::atan2(b.z, a.z),
+        std::atan2(b.w, a.w));
+}
+
+//-----------------------------------------------------------------------------
+//      切り上げます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Ceil(const Vector4& value)
+{
+    return Vector4(
+        std::ceil(value.x),
+        std::ceil(value.y),
+        std::ceil(value.z),
+        std::ceil(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      切り下げます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Floor(const Vector4& value)
+{
+    return Vector4(
+        std::floor(value.x),
+        std::floor(value.y),
+        std::floor(value.z),
+        std::floor(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      近い整数に丸めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Round(const Vector4& value)
+{
+    return Vector4(
+        std::round(value.x),
+        std::round(value.y),
+        std::round(value.z),
+        std::round(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      HLSL互換の round() 処理を行います.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::RoundToEven(const Vector4& value)
+{
+    return Vector4(
+        math::RoundToEven(value.x),
+        math::RoundToEven(value.y),
+        math::RoundToEven(value.z),
+        math::RoundToEven(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      小数部を取得します.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Frac(const Vector4& value)
+{
+    return Vector4(
+        value.x - std::floor(value.x),
+        value.y - std::floor(value.y),
+        value.z - std::floor(value.z),
+        value.w - std::floor(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      剰余計算を行います.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Fmod(const Vector4& a, const Vector4& b)
+{
+    return Vector4(
+        std::fmod(a.x, b.x),
+        std::fmod(a.y, b.y),
+        std::fmod(a.z, b.z),
+        std::fmod(a.w, b.w));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数の指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Exp(const Vector4& value)
+{
+    return Vector4(
+        std::exp(value.x),
+        std::exp(value.y),
+        std::exp(value.z),
+        std::exp(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする指数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Exp2(const Vector4& value)
+{
+    return Vector4(
+        std::exp2(value.x),
+        std::exp2(value.y),
+        std::exp2(value.z),
+        std::exp2(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      自然対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Log(const Vector4& value)
+{
+    return Vector4(
+        std::log(value.x),
+        std::log(value.y),
+        std::log(value.z),
+        std::log(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      常用対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Log10(const Vector4& value)
+{
+    return Vector4(
+        std::log10(value.x),
+        std::log10(value.y),
+        std::log10(value.z),
+        std::log10(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      2を底とする対数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Log2(const Vector4& value)
+{
+    return Vector4(
+        std::log2(value.x),
+        std::log2(value.y),
+        std::log2(value.z),
+        std::log2(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      べき乗を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Pow(const Vector4& a, const Vector4& b)
+{
+    return Vector4(
+        std::pow(a.x, b.x),
+        std::pow(a.y, b.y),
+        std::pow(a.z, b.z),
+        std::pow(a.w, b.w));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根の逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Rsqrt(const Vector4& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    assert(value.z > 0.0f);
+    assert(value.w > 0.0f);
+    return Vector4(
+        1.0f / std::sqrt(value.x),
+        1.0f / std::sqrt(value.y),
+        1.0f / std::sqrt(value.z),
+        1.0f / std::sqrt(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      平方根を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Sqrt(const Vector4& value)
+{
+    assert(value.x > 0.0f);
+    assert(value.y > 0.0f);
+    assert(value.z > 0.0f);
+    assert(value.w > 0.0f);
+    return Vector4(
+        std::sqrt(value.x),
+        std::sqrt(value.y),
+        std::sqrt(value.z),
+        std::sqrt(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      逆数を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Rcp(const Vector4& value)
+{
+    assert(!IsZero(value.x));
+    assert(!IsZero(value.y));
+    assert(!IsZero(value.z));
+    assert(!IsZero(value.w));
+    return Vector4(
+        1.0f / value.x,
+        1.0f / value.y,
+        1.0f / value.z,
+        1.0f / value.w);
+}
+
+//-----------------------------------------------------------------------------
+//      整数部を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Trunc(const Vector4& value)
+{
+    return Vector4(
+        std::trunc(value.x),
+        std::trunc(value.y),
+        std::trunc(value.z),
+        std::trunc(value.w));
+}
+
+//-----------------------------------------------------------------------------
+//      積和演算を行います.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Mad(const Vector4& a, const Vector4& b, const Vector4& c)
+{ return a * b + c; }
+
+//-----------------------------------------------------------------------------
+//      符号を求めます.
+//-----------------------------------------------------------------------------
+inline Vector4 Vector4::Sign(const Vector4& value)
+{ 
+    return Vector4(
+        asdx::Sign(value.x),
+        asdx::Sign(value.y),
+        asdx::Sign(value.z),
+        asdx::Sign(value.w));
 }
 
 //-----------------------------------------------------------------------------

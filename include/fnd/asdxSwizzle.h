@@ -49,11 +49,21 @@ public:
     }
 
     //-------------------------------------------------------------------------
+    //! @brief      任意のベクトル型へのキャスト演算子です.
+    //-------------------------------------------------------------------------
+    template<typename T>
+    operator T() const
+    {
+        const E* lhs = reinterpret_cast<const E*>(this);
+        return T(lhs[i0], lhs[i1]);
+    }
+
+    //-------------------------------------------------------------------------
     //! @brief      代入演算子です.
     //-------------------------------------------------------------------------
     V operator = (const V& value)
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         E* lhs = reinterpret_cast<E*>(this);
 
         lhs[i0] = rhs[0];
@@ -67,7 +77,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator == (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] == rhs[0])
@@ -79,7 +89,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator != (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] != rhs[0])
@@ -128,11 +138,21 @@ public:
     }
 
     //-------------------------------------------------------------------------
+    //! @brief      任意のベクトル型へのキャスト演算子です.
+    //-------------------------------------------------------------------------
+    template<typename T>
+    operator T() const
+    {
+        const E* lhs = reinterpret_cast<const E*>(this);
+        return T(lhs[i0], lhs[i1], lhs[i2]);
+    }
+
+    //-------------------------------------------------------------------------
     //! @brief      代入演算子です.
     //-------------------------------------------------------------------------
     V operator = (const V& value)
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         E* lhs = reinterpret_cast<E*>(this);
 
         lhs[i0] = rhs[0];
@@ -147,7 +167,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator == (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] == rhs[0])
@@ -160,7 +180,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator != (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] != rhs[0])
@@ -201,7 +221,7 @@ public:
     ~Swizzle4() = default;
 
     //-------------------------------------------------------------------------
-    //! @brief      ベクトル型へのきゃうと演算子です.
+    //! @brief      ベクトル型へのキャスト演算子です.
     //-------------------------------------------------------------------------
     operator V() const
     {
@@ -210,11 +230,21 @@ public:
     }
 
     //-------------------------------------------------------------------------
+    //! @brief      任意のベクトル型へのキャスト演算子です.
+    //-------------------------------------------------------------------------
+    template<typename T>
+    operator T() const
+    {
+        const E* lhs = reinterpret_cast<const E*>(this);
+        return T(lhs[i0], lhs[i1], lhs[i2], lhs[i3]);
+    }
+
+    //-------------------------------------------------------------------------
     //! @brief      代入演算子です.
     //-------------------------------------------------------------------------
     V operator = (const V& value)
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         E* lhs = reinterpret_cast<E*>(this);
 
         lhs[i0] = rhs[0];
@@ -230,7 +260,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator == (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] == rhs[0])
@@ -244,7 +274,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator != (const V& value) const
     {
-        const E* rhs = reinterpret_cast<const E*>(value);
+        const E* rhs = reinterpret_cast<const E*>(&value);
         const E* lhs = reinterpret_cast<E*>(this);
 
         return (lhs[i0] != rhs[0])
