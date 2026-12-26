@@ -488,7 +488,7 @@ bool GuiMgr::Init
     {
         m_VB[i].Term();
         m_SizeVB = MaxPrimitiveCount * 4;
-        if (!m_VB[i].Init(m_SizeVB * sizeof(ImDrawVert), sizeof(ImDrawVert)))
+        if (!m_VB[i].Init(m_SizeVB * sizeof(ImDrawVert), sizeof(ImDrawVert), BUFFER_OPTION_NONE))
         {
             ELOG("Error : VertexBuffer::Init() Failed.");
             return false;
@@ -496,7 +496,7 @@ bool GuiMgr::Init
 
         m_IB[i].Term();
         m_SizeIB = MaxPrimitiveCount * 6;
-        if (!m_IB[i].Init(sizeof(ImDrawIdx) * m_SizeIB, true))
+        if (!m_IB[i].Init(sizeof(ImDrawIdx) * m_SizeIB, true, BUFFER_OPTION_NONE))
         {
             ELOG("Error : IndexBuffer::Init() Failed.");
             return false;
@@ -710,7 +710,7 @@ void GuiMgr::Draw(ID3D12GraphicsCommandList* pCmdList)
 
         m_VB[m_BufferIndex].Term();
         m_SizeVB = pDrawData->TotalVtxCount + 5000;
-        if (!m_VB[m_BufferIndex].Init(m_SizeVB * sizeof(ImDrawVert), sizeof(ImDrawVert)))
+        if (!m_VB[m_BufferIndex].Init(m_SizeVB * sizeof(ImDrawVert), sizeof(ImDrawVert), BUFFER_OPTION_NONE))
         { return; }
     }
 
@@ -725,7 +725,7 @@ void GuiMgr::Draw(ID3D12GraphicsCommandList* pCmdList)
 
         m_IB[m_BufferIndex].Term();
         m_SizeIB = pDrawData->TotalIdxCount + 10000;
-        if (!m_IB[m_BufferIndex].Init(m_SizeIB * sizeof(uint32_t), true))
+        if (!m_IB[m_BufferIndex].Init(m_SizeIB * sizeof(ImDrawIdx), true, BUFFER_OPTION_NONE))
         { return; }
     }
 

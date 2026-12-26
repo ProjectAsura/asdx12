@@ -36,7 +36,7 @@ Model::~Model()
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool Model::Init(const ResModel& res)
+bool Model::Init(const ResModel& res, uint8_t options)
 {
     // メッシュが空かどうかチェック.
     if (res.Meshes.empty())
@@ -49,7 +49,7 @@ bool Model::Init(const ResModel& res)
     m_Meshes.resize(res.Meshes.size());
     for(auto i=0u; i<res.Meshes.size(); ++i)
     {
-        if (!m_Meshes[i].Init(res.Meshes[i]))
+        if (!m_Meshes[i].Init(res.Meshes[i], options))
         {
             ELOGA("Error : Mesh Initialize Failed. index = %zu", i);
             return false;
@@ -109,7 +109,7 @@ bool Model::Init(const ResModel& res)
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool Model::Init(const ModelBinary& bin)
+bool Model::Init(const ModelBinary& bin, uint8_t options)
 {
     // メッシュが空かどうかチェック.
     if (bin.GetMeshCount() == 0)
@@ -125,7 +125,7 @@ bool Model::Init(const ModelBinary& bin)
         for(auto i=0u; i<count; ++i)
         {
             auto res = bin.GetMesh(i);
-            if (!m_Meshes[i].Init(res))
+            if (!m_Meshes[i].Init(res, options))
             {
                 ELOGA("Error : Mesh Initialize Failed. index = %zu", i);
                 return false;
@@ -359,7 +359,7 @@ StringView Model::FindName(uint64_t hash) const
 //-----------------------------------------------------------------------------
 //      生成処理を行います.
 //-----------------------------------------------------------------------------
-bool Model::Create(const ResModel& res, Model** ppModel)
+bool Model::Create(const ResModel& res, uint8_t options, Model** ppModel)
 {
     auto instance = new(std::nothrow) Model;
     if (instance == nullptr)
@@ -368,7 +368,7 @@ bool Model::Create(const ResModel& res, Model** ppModel)
         return false;
     }
 
-    if (!instance->Init(res))
+    if (!instance->Init(res, options))
     {
         ELOGA("Error : Model Initialize Failed.");
         instance->Release();
@@ -382,7 +382,7 @@ bool Model::Create(const ResModel& res, Model** ppModel)
 //-----------------------------------------------------------------------------
 //      生成処理を行います.
 //-----------------------------------------------------------------------------
-bool Model::Create(const ModelBinary& bin, Model** ppModel)
+bool Model::Create(const ModelBinary& bin, uint8_t options, Model** ppModel)
 {
     auto instance = new(std::nothrow) Model;
     if (instance == nullptr)
@@ -391,7 +391,7 @@ bool Model::Create(const ModelBinary& bin, Model** ppModel)
         return false;
     }
 
-    if (!instance->Init(bin))
+    if (!instance->Init(bin, options))
     {
         ELOGA("Error : Model Initialize Failed.");
         instance->Release();

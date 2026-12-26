@@ -72,9 +72,10 @@ public:
     //! @brief      モデルを生成または取得します.
     //! 
     //! @param[in]      path        ファイルパス(フルパス).
+    //! @param[in]      options     バッファオプション.
     //! @return     モデルホルダーを返却します.
     //-------------------------------------------------------------------------
-    ModelHolder GetOrCreate(const char* path);
+    ModelHolder GetOrCreate(const char* path, uint8_t options);
 
     //-------------------------------------------------------------------------
     //! @brief      モデルを削除します.
