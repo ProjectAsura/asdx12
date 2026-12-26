@@ -180,7 +180,7 @@ private:
     std::vector<MeshBatch>                  m_Batches;
     Skeleton                                m_Skeleton;
     std::unordered_map<uint64_t, String>    m_HashTable;
-    uint64_t                                m_MeshInstanceCount;
+    uint64_t                                m_MeshInstanceCount = 0;
 
     //=========================================================================
     // private methods.

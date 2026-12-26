@@ -164,9 +164,12 @@ void FrameCapture::RecordReadback
         return;
     }
 
+    auto pDstResource = m_ReadBackTexture[m_CaptureTargetIndex].GetPtr();
+    assert(pDstResource != nullptr);
+
     D3D12_TEXTURE_COPY_LOCATION dst = {};
     dst.Type                                = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-    dst.pResource                           = m_ReadBackTexture[m_CaptureTargetIndex].GetPtr();
+    dst.pResource                           = pDstResource;
     dst.PlacedFootprint.Footprint.Width     = m_Width;
     dst.PlacedFootprint.Footprint.Height    = m_Height;
     dst.PlacedFootprint.Footprint.Depth     = 1;

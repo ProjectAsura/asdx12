@@ -775,16 +775,17 @@ void App::ResizeEvent(const ResizeEventArgs& param)
         ClearDisposer();
 
         HRESULT hr = S_OK;
+        UINT flags = (m_AllowTearing) ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
 
         // バッファをリサイズ.
-        hr = m_pSwapChain4->ResizeBuffers( m_SwapChainCount, m_Width, m_Height, format, 0 );
-        if ( FAILED( hr ) )
-        { DLOG( "Error : IDXGISwapChain::ResizeBuffer() Failed. errcode = 0x%x", hr ); }
+        hr = m_pSwapChain4->ResizeBuffers(m_SwapChainCount, m_Width, m_Height, format, flags);
+        if (FAILED(hr))
+        { DLOGA("Error : IDXGISwapChain::ResizeBuffer() Failed. errcode = 0x%x",hr); }
 
         for(auto i=0u; i<m_SwapChainCount; ++i)
         {
             if (!m_ColorTarget[i].Init(m_pSwapChain4.GetPtr(), i, IsSRGBFormat(m_SwapChainFormat)))
-            { DLOG("Error : ColorTarget::Init() Failed."); }
+            { DLOGA("Error : ColorTarget::Init() Failed."); }
         }
 
         TargetDesc desc;
@@ -799,8 +800,8 @@ void App::ResizeEvent(const ResizeEventArgs& param)
         desc.SampleDesc.Quality = 0;
         desc.InitState          = D3D12_RESOURCE_STATE_DEPTH_WRITE;
 
-        if ( !m_DepthTarget.Init(&desc))
-        { DLOG( "Error : DepthStencilTarget::Create() Failed." ); }
+        if (!m_DepthTarget.Init(&desc))
+        { DLOGA("Error : DepthStencilTarget::Create() Failed."); }
     }
 
     // リサイズイベント呼び出し.
