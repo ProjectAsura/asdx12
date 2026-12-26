@@ -1053,7 +1053,7 @@ void App::Present(uint32_t syncInterval)
         hr = m_pSwapChain4->Present(syncInterval, DXGI_PRESENT_TEST);
 
         // スタンバイモードが解除されたかをチェック.
-        if ( hr == S_OK )
+        if (hr == S_OK)
         { m_IsStandbyMode = false; }
 
         // 処理を中断.
@@ -1061,9 +1061,10 @@ void App::Present(uint32_t syncInterval)
     }
 
     // 画面更新する.
-    hr = m_pSwapChain4->Present(syncInterval, 0);
+    UINT flags = (m_AllowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0;
+    hr = m_pSwapChain4->Present(syncInterval, flags);
 
-    switch( hr )
+    switch(hr)
     {
     // デバイスがリセットされた場合(=コマンドが正しくない場合)
     case DXGI_ERROR_DEVICE_RESET:
