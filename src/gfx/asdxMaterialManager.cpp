@@ -34,6 +34,12 @@ MaterialManager::~MaterialManager()
 { Term(); }
 
 //-----------------------------------------------------------------------------
+//      シングルトンインスタンスを取得します.
+//-----------------------------------------------------------------------------
+MaterialManager& MaterialManager::Instance()
+{ return s_Instance; }
+
+//-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
 bool MaterialManager::Init()
@@ -78,7 +84,7 @@ void MaterialManager::Term()
 //-----------------------------------------------------------------------------
 //      生成または取得処理を行います.
 //-----------------------------------------------------------------------------
-MaterialHolder MaterialManager::GetOrCreate(const char* fullPath)
+MaterialHolder MaterialManager::GetOrCreate(const char* fullPath, uint8_t options)
 {
     // 引数チェック.
     if (fullPath == nullptr)
@@ -89,6 +95,7 @@ MaterialHolder MaterialManager::GetOrCreate(const char* fullPath)
 
     // ファイルハッシュを求める.
     auto hash = CalcHash(fullPath);
+    hash = CalcHashWithSeed(&options, sizeof(options), hash);
 
     // 生成済みかどうかチェック.
     ScopedLock<SpinLock> locker(m_SpinLock);
@@ -119,7 +126,7 @@ MaterialHolder MaterialManager::GetOrCreate(const char* fullPath)
 
     // マテリアル生成.
     Material* pMaterial = nullptr;
-    if (!Material::Create(resource, &pMaterial))
+    if (!Material::Create(resource, options, &pMaterial))
     {
         ELOGA("Error : Material Create Failed. path = %s", fullPath);
         return MaterialHolder();

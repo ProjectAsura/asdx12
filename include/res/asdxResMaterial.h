@@ -39,18 +39,15 @@ enum CullMode : uint8_t
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-// ResBasicMaterialParam structure
+// ResMaterialBasicParam structure
 ///////////////////////////////////////////////////////////////////////////////
-struct ResBasicMaterialParam
+struct ResMaterialBasicParam
 {
-    Float3  BaseColor   = Float3(1.0f, 1.0f, 1.0f);     //!< ベースカラー.
-    float   Alpha       = 1.0f;                         //!< アルファ値.
-    float   Occlusion   = 1.0f;                         //!< オクルージョン乗算値.
-    float   Roughness   = 1.0f;                         //!< ラフネス乗算値.
-    float   Metalness   = 1.0f;                         //!< メタルネス乗算値.
-    float   Ior         = 1.0f;                         //!< 屈折率.
-    Float3  Emissive    = Float3(0.0f, 0.0f, 0.0f);     //!< エミッシブ.
-    float   AlphaCutOff = 0.0f;                         //!< アルファテスト閾値.
+    Float4  BaseColor   = Float4(1.0f, 1.0f, 1.0f, 1.0f);   //!< ベースカラー乗算値.
+    Float3  Orm         = Float3(1.0f, 1.0f, 1.0f);         //!< オクルージョン，ラフネス, メタルネス乗算値.
+    float   Ior         = 1.0f;                             //!< 屈折率.
+    Float3  Emissive    = Float3(0.0f, 0.0f, 0.0f);         //!< エミッシブ乗算値.
+    float   AlphaCutOff = 0.0f;                             //!< アルファテスト閾値.
 };
 
 ///////////////////////////////////////////////////////////////////////////////

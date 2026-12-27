@@ -74,7 +74,7 @@ public:
     //! @param[in]      path        ファイルパス(フルパス).
     //! @return     マテリアルホルダーを返却します.
     //-------------------------------------------------------------------------
-    MaterialHolder GetOrCreate(const char* path);
+    MaterialHolder GetOrCreate(const char* path, uint8_t options);
 
     //-------------------------------------------------------------------------
     //! @brief      マテリアルを削除します.
