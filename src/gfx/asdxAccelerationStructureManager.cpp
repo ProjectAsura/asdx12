@@ -10,6 +10,8 @@
 #include <cstring>
 #include <fnd/asdxLogger.h>
 #include <gfx/asdxAccelerationStructureManager.h>
+#include <gfx/asdxDescriptorHeap.h>
+#include <gfx/asdxDevice.h>
 
 
 namespace asdx {
@@ -29,6 +31,19 @@ AccelerationStructureManager::~AccelerationStructureManager()
 //-----------------------------------------------------------------------------
 void AccelerationStructureManager::Reset()
 {
+    ResetBuildResources();
+
+    for(size_t i=0; i<m_Models.size(); ++i)
+    { m_Models[i].Reset(); }
+    m_Models.clear();
+    m_Models.shrink_to_fit();
+}
+
+//-----------------------------------------------------------------------------
+//      ビルド済みリソースを解放します.
+//-----------------------------------------------------------------------------
+void AccelerationStructureManager::ResetBuildResources()
+{
     m_TLAS.Term();
 
     for(size_t i=0; i<m_BLAS.size(); ++i)
@@ -36,10 +51,15 @@ void AccelerationStructureManager::Reset()
     m_BLAS.clear();
     m_BLAS.shrink_to_fit();
 
-    for(size_t i=0; i<m_Models.size(); ++i)
-    { m_Models[i].Reset(); }
-    m_Models.clear();
-    m_Models.shrink_to_fit();
+    for(size_t i=0; i<m_MeshSRVs.size(); ++i)
+    { m_MeshSRVs[i].Reset(); }
+    m_MeshSRVs.clear();
+    m_MeshSRVs.shrink_to_fit();
+
+    m_InstanceTables.Term();
+
+    m_ModelMeshOffsets.clear();
+    m_ModelMeshOffsets.shrink_to_fit();
 }
 
 //-----------------------------------------------------------------------------
@@ -59,8 +79,48 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
         return false;
     }
 
-    std::vector<D3D12_RAYTRACING_INSTANCE_DESC> instances;
+    ResetBuildResources();
 
+    std::vector<D3D12_RAYTRACING_INSTANCE_DESC>    instances;
+    std::vector<AccelerationStructureInstanceData> instanceData;
+    bool isSuccess = false;
+    do
+    {
+        if (!CreateMeshSRVs())
+            break;
+        if (!BuildBLAS(pCmd, instances, instanceData))
+            break;
+        if (!CreateInstanceTable(instanceData))
+            break;
+        if (!BuildTLAS(pCmd, instances))
+            break;
+
+        isSuccess = true;
+    } while (false);
+
+    if (!isSuccess)
+    {
+        ResetBuildResources();
+        return false;
+    }
+
+    return true;
+}
+
+//-----------------------------------------------------------------------------
+//      各メッシュのバインドレスSRVを生成します.
+//-----------------------------------------------------------------------------
+bool AccelerationStructureManager::CreateMeshSRVs()
+{
+    auto pDevice = GetD3D12Device();
+    auto pDescriptorHeap = GetResourceDescriptorHeap();
+    if (pDevice == nullptr || pDescriptorHeap == nullptr)
+    {
+        ELOGA("Error : Graphics device or resource descriptor heap is invalid.");
+        return false;
+    }
+
+    size_t meshCount = 0;
     for(size_t i=0; i<m_Models.size(); ++i)
     {
         const auto* pModel = m_Models[i].GetResource();
@@ -69,13 +129,120 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
             ELOGA("Error : Model[%zu] is invalid.", i);
             return false;
         }
+        meshCount += pModel->GetMeshCount();
+    }
 
+    m_MeshSRVs.reserve(meshCount);
+    m_ModelMeshOffsets.reserve(m_Models.size());
+    for(size_t i=0; i<m_Models.size(); ++i)
+    {
+        const auto* pModel = m_Models[i].GetResource();
+        m_ModelMeshOffsets.push_back(m_MeshSRVs.size());
+
+        for(size_t j=0; j<pModel->GetMeshCount(); ++j)
+        {
+            const auto& mesh = pModel->GetMesh(j);
+            auto pVertexBuffer   = mesh.GetPositions    ().GetResource();
+            auto pNormalBuffer   = mesh.GetNormals      ().GetResource();
+            auto pTexCoordBuffer = mesh.GetTexCoords    ().GetResource();
+            auto pIndexBuffer    = mesh.GetVertexIndices().GetResource();
+
+            if (pVertexBuffer == nullptr 
+             || pIndexBuffer  == nullptr
+             || mesh.GetVertexCount() == 0 
+             || mesh.GetIndexCount () == 0)
+            {
+                ELOGA("Error : Model[%zu] Mesh[%zu] has invalid vertex or index data.", i, j);
+                return false;
+            }
+
+            auto descriptorHandle = pDescriptorHeap->Alloc(4);
+            if (!descriptorHandle.IsValid())
+            {
+                ELOGA("Error : Resource descriptor allocation failed.");
+                return false;
+            }
+            m_MeshSRVs.emplace_back(DescriptorHolder::HEAP_RES, descriptorHandle);
+
+            {
+                D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+                viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+                viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+                viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                viewDesc.Buffer.FirstElement        = 0;
+                viewDesc.Buffer.NumElements         = mesh.GetVertexCount();
+                viewDesc.Buffer.StructureByteStride = sizeof(Vector3);
+                viewDesc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
+
+                pDevice->CreateShaderResourceView(pVertexBuffer, &viewDesc, m_MeshSRVs.back().GetHandleCPU());
+            }
+
+            if (pNormalBuffer != nullptr)
+            {
+                D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+                viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+                viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+                viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                viewDesc.Buffer.FirstElement        = 0;
+                viewDesc.Buffer.NumElements         = mesh.GetVertexCount();
+                viewDesc.Buffer.StructureByteStride = sizeof(Vector3);
+                viewDesc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
+
+                pDevice->CreateShaderResourceView(pNormalBuffer, &viewDesc, m_MeshSRVs.back().GetHandleCPU(1));
+            }
+
+            if (pTexCoordBuffer != nullptr)
+            {
+                D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+                viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+                viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+                viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                viewDesc.Buffer.FirstElement        = 0;
+                viewDesc.Buffer.NumElements         = mesh.GetVertexCount();
+                viewDesc.Buffer.StructureByteStride = sizeof(Vector2);
+                viewDesc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
+
+                pDevice->CreateShaderResourceView(pTexCoordBuffer, &viewDesc, m_MeshSRVs.back().GetHandleCPU(2));
+            }
+
+            {
+                D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+                viewDesc.Format                     = DXGI_FORMAT_UNKNOWN;
+                viewDesc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+                viewDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                viewDesc.Buffer.FirstElement        = 0;
+                viewDesc.Buffer.NumElements         = mesh.GetIndexCount();
+                viewDesc.Buffer.StructureByteStride = sizeof(uint32_t);
+                viewDesc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
+
+                pDevice->CreateShaderResourceView(pIndexBuffer, &viewDesc, m_MeshSRVs.back().GetHandleCPU(3));
+            }
+        }
+    }
+
+    return true;
+}
+
+//-----------------------------------------------------------------------------
+//      BLASとTLASインスタンス情報を生成します.
+//-----------------------------------------------------------------------------
+bool AccelerationStructureManager::BuildBLAS
+(
+    ID3D12GraphicsCommandList4*                     pCmd,
+    std::vector<D3D12_RAYTRACING_INSTANCE_DESC>&    instances,
+    std::vector<AccelerationStructureInstanceData>& instanceData
+)
+{
+    for(size_t i=0; i<m_Models.size(); ++i)
+    {
+        const auto pModel = m_Models[i].GetResource();
         const auto geometryDescs = pModel->GetGeometryDescs();
         for(size_t j=0; j<pModel->GetMeshBatchCount(); ++j)
         {
             const auto batch = pModel->GetMeshBatch(j);
             if (batch.Meshes.empty() && batch.Instances.empty())
                 continue;
+
             if (batch.Meshes.empty() || batch.Instances.empty())
             {
                 ELOGA("Error : Model[%zu] Batch[%zu] has no meshes or instances.", i, j);
@@ -111,48 +278,105 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
 
             for(size_t k=0; k<batch.Instances.size(); ++k)
             {
-                if (instances.size() >= (1u << 24))
+                if (instanceData.size() >= (1u << 24))
                 {
-                    ELOGA("Error : TLAS instance count exceeds the InstanceID limit.");
+                    ELOGA("Error : Instance data index exceeds the InstanceID limit.");
+                    return false;
+                }
+                if (batch.Meshes.size() > UINT32_MAX - instanceData.size())
+                {
+                    ELOGA("Error : Instance data count exceeds the supported range.");
                     return false;
                 }
 
                 D3D12_RAYTRACING_INSTANCE_DESC instanceDesc = {};
                 std::memcpy(instanceDesc.Transform, batch.Instances[k].Transform.m, sizeof(instanceDesc.Transform));
-                instanceDesc.InstanceID                          = UINT(instances.size());
+                instanceDesc.InstanceID                          = UINT(instanceData.size());
                 instanceDesc.InstanceMask                        = 0xFF;
                 instanceDesc.InstanceContributionToHitGroupIndex = 0;
                 instanceDesc.Flags                               = D3D12_RAYTRACING_INSTANCE_FLAG_NONE;
                 instanceDesc.AccelerationStructure               = m_BLAS[blasIndex].GetGpuAddress();
                 instances.push_back(instanceDesc);
+
+                for(size_t meshSlot=0; meshSlot<batch.Meshes.size(); ++meshSlot)
+                {
+                    const auto meshIndex = batch.Meshes[meshSlot];
+                    const auto& mesh = pModel->GetMesh(meshIndex);
+                    const auto& descriptor = m_MeshSRVs[m_ModelMeshOffsets[i] + meshIndex];
+
+                    AccelerationStructureInstanceData data = {};
+                    data.PositionBuffer = descriptor.GetIndex();
+                    data.NormalBuffer   = (mesh.GetNormals  ().GetResource() != nullptr) ? descriptor.GetIndex(1) : UINT32_MAX;
+                    data.TexCoordBuffer = (mesh.GetTexCoords().GetResource() != nullptr) ? descriptor.GetIndex(2) : UINT32_MAX;
+                    data.IndexBuffer    = descriptor.GetIndex(3);
+                    data.MaterialIndex  = UINT32_MAX;
+                    instanceData.push_back(data);
+                }
             }
         }
     }
 
-    if (instances.empty())
+    if (instances.empty() || instanceData.empty())
     {
         ELOGA("Error : No mesh instances were found.");
         return false;
     }
 
-    ByteAddressBuffer uploadBuffer;
-    const auto instanceBufferSize = sizeof(D3D12_RAYTRACING_INSTANCE_DESC) * instances.size();
-    if (!uploadBuffer.Init(
-        instanceBufferSize,
+    return true;
+}
+
+//-----------------------------------------------------------------------------
+//      インスタンステーブルを生成します.
+//-----------------------------------------------------------------------------
+bool AccelerationStructureManager::CreateInstanceTable
+(
+    const std::vector<AccelerationStructureInstanceData>& instanceData
+)
+{
+    if (!m_InstanceTables.Init(
+        instanceData.size(),
+        sizeof(AccelerationStructureInstanceData),
         D3D12_RESOURCE_STATE_GENERIC_READ,
-        BUFFER_OPTION_NONE))
+        BUFFER_OPTION_SRV))
     {
-        ELOGA("Error : Instance buffer initialization failed.");
+        ELOGA("Error : Instance data buffer initialization failed.");
         return false;
     }
 
-    auto* pInstanceData = uploadBuffer.Map();
+    auto pInstanceData = m_InstanceTables.MapAs<AccelerationStructureInstanceData>();
     if (pInstanceData == nullptr)
     {
-        ELOGA("Error : Instance buffer mapping failed.");
+        ELOGA("Error : Instance data buffer mapping failed.");
         return false;
     }
-    std::memcpy(pInstanceData, instances.data(), instanceBufferSize);
+    std::memcpy(pInstanceData, instanceData.data(), sizeof(AccelerationStructureInstanceData) * instanceData.size());
+    m_InstanceTables.Unmap();
+    return true;
+}
+
+//-----------------------------------------------------------------------------
+//      TLASを生成します.
+//-----------------------------------------------------------------------------
+bool AccelerationStructureManager::BuildTLAS(
+    ID3D12GraphicsCommandList4*                         pCmd,
+    const std::vector<D3D12_RAYTRACING_INSTANCE_DESC>&  instances
+)
+{
+    ByteAddressBuffer uploadBuffer;
+    const auto instanceBufferSize = sizeof(D3D12_RAYTRACING_INSTANCE_DESC) * instances.size();
+    if (!uploadBuffer.Init(instanceBufferSize, D3D12_RESOURCE_STATE_GENERIC_READ, BUFFER_OPTION_NONE))
+    {
+        ELOGA("Error : TLAS instance buffer initialization failed.");
+        return false;
+    }
+
+    auto* pTlasInstanceData = uploadBuffer.Map();
+    if (pTlasInstanceData == nullptr)
+    {
+        ELOGA("Error : TLAS instance buffer mapping failed.");
+        return false;
+    }
+    std::memcpy(pTlasInstanceData, instances.data(), instanceBufferSize);
     uploadBuffer.Unmap();
 
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS tlasInputs = {};
@@ -167,8 +391,6 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
         ELOGA("Error : TLAS Init Failed.");
         return false;
     }
-
-    uploadBuffer.Term();
 
     return true;
 }
@@ -190,5 +412,11 @@ const std::vector<AccelerationStructure>& AccelerationStructureManager::GetBLAS(
 //-----------------------------------------------------------------------------
 const AccelerationStructure& AccelerationStructureManager::GetTLAS() const
 { return m_TLAS; }
+
+//-----------------------------------------------------------------------------
+//      インスタンステーブルを取得します
+//-----------------------------------------------------------------------------
+const StructuredBuffer& AccelerationStructureManager::GetInstanceTables() const
+{ return m_InstanceTables; }
 
 } // namespace asdx

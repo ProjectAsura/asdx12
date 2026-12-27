@@ -8,11 +8,28 @@
 //-----------------------------------------------------------------------------
 // Includes
 //-----------------------------------------------------------------------------
+#include <cstdint>
 #include <gfx/asdxBuffer.h>
 #include <gfx/asdxModelManager.h>
 
 
 namespace asdx {
+
+using BindlessIndex = uint32_t;
+
+///////////////////////////////////////////////////////////////////////////////
+// AccelerationStructureInstanceData
+// TLASのInstanceIDを先頭として，BLASのジオメトリ順に参照するデータです.
+///////////////////////////////////////////////////////////////////////////////
+struct AccelerationStructureInstanceData
+{
+    BindlessIndex   PositionBuffer;
+    BindlessIndex   NormalBuffer;
+    BindlessIndex   TexCoordBuffer;         //!< 未設定の場合はUINT32_MAX.
+    BindlessIndex   IndexBuffer;
+    uint32_t        MaterialIndex;          //!< 未設定の場合はUINT32_MAX.
+    uint32_t        Reserved;
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 // AccelerationStructureManager
@@ -60,6 +77,11 @@ public:
     //-------------------------------------------------------------------------
     const AccelerationStructure& GetTLAS() const;
 
+    //-------------------------------------------------------------------------
+    //! @brief      インスタンステーブルを取得します.
+    //-------------------------------------------------------------------------
+    const StructuredBuffer& GetInstanceTables() const;
+
 private:
     //=========================================================================
     // private variabbles.
@@ -67,11 +89,44 @@ private:
     AccelerationStructure                 m_TLAS;
     std::vector<AccelerationStructure>    m_BLAS;
     std::vector<ModelHolder>              m_Models;
+    StructuredBuffer                      m_InstanceTables;
+    std::vector<DescriptorHolder>         m_MeshSRVs;
+    std::vector<size_t>                   m_ModelMeshOffsets;
 
     //=========================================================================
     // private methods.
     //=========================================================================
-    /* NOTHING */
+
+    //-------------------------------------------------------------------------
+    //! @brief      ビルド済みリソースを解放します.
+    //-------------------------------------------------------------------------
+    void ResetBuildResources();
+
+    //-------------------------------------------------------------------------
+    //! @brief      メッシュのSRVを生成します.
+    //-------------------------------------------------------------------------
+    bool CreateMeshSRVs();
+
+    //-------------------------------------------------------------------------
+    //! @brief      BLASを構築します.
+    //-------------------------------------------------------------------------
+    bool BuildBLAS(
+        ID3D12GraphicsCommandList4* pCmd,
+        std::vector<D3D12_RAYTRACING_INSTANCE_DESC>& instances,
+        std::vector<AccelerationStructureInstanceData>& instanceData);
+
+    //-------------------------------------------------------------------------
+    //! @brief      インタンステーブルを生成します.
+    //-------------------------------------------------------------------------
+    bool CreateInstanceTable(
+        const std::vector<AccelerationStructureInstanceData>& instanceData);
+
+    //-------------------------------------------------------------------------
+    //! @brief      TLASを構築します.
+    //-------------------------------------------------------------------------
+    bool BuildTLAS(
+        ID3D12GraphicsCommandList4* pCmd,
+        const std::vector<D3D12_RAYTRACING_INSTANCE_DESC>& instances);
 };
 
 } // namespace asdx
