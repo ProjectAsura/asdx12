@@ -137,7 +137,7 @@ VertexBuffer::~VertexBuffer()
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool VertexBuffer::Init(uint64_t size, uint32_t stride, uint8_t options)
+bool VertexBuffer::Init(uint64_t size, uint32_t stride)
 {
     auto pDevice = GetD3D12Device();
 
@@ -214,54 +214,6 @@ bool VertexBuffer::Init(uint64_t size, uint32_t stride, uint8_t options)
 
     m_Stride = stride;
 
-    const auto count = UINT(size / stride);
-
-    if (!!(options & BUFFER_OPTION_SRV))
-    {
-        auto handleSRV = GetResourceDescriptorHeap()->Alloc(1);
-        if (!handleSRV.IsValid())
-        {
-            ELOGA("Error : DescriptorHeap::Alloc()");
-            return false;
-        }
-
-        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-        srvDesc.Format                      = DXGI_FORMAT_UNKNOWN;
-        srvDesc.ViewDimension               = D3D12_SRV_DIMENSION_BUFFER;
-        srvDesc.Shader4ComponentMapping     = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-        srvDesc.Buffer.FirstElement         = 0;
-        srvDesc.Buffer.NumElements          = count;
-        srvDesc.Buffer.StructureByteStride  = stride;
-        srvDesc.Buffer.Flags                = D3D12_BUFFER_SRV_FLAG_NONE;
-
-        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleSRV);
-        m_HolderSRV.Swap(holder);
-        pDevice->CreateShaderResourceView(m_Resource.GetPtr(), &srvDesc, m_HolderSRV.GetHandleCPU());
-    }
-
-    if (!!(options & BUFFER_OPTION_UAV))
-    {
-        auto handleUAV = GetResourceDescriptorHeap()->Alloc(1);
-        if (!handleUAV.IsValid())
-        {
-            ELOGA("Error : DescriptorHeap::Alloc()");
-            return false;
-        }
-
-        D3D12_UNORDERED_ACCESS_VIEW_DESC uavDesc = {};
-        uavDesc.Format                      = DXGI_FORMAT_UNKNOWN;
-        uavDesc.ViewDimension               = D3D12_UAV_DIMENSION_BUFFER;
-        uavDesc.Buffer.FirstElement         = 0;
-        uavDesc.Buffer.NumElements          = count;
-        uavDesc.Buffer.StructureByteStride  = stride;
-        uavDesc.Buffer.CounterOffsetInBytes = 0;
-        uavDesc.Buffer.Flags                = D3D12_BUFFER_UAV_FLAG_NONE;
-
-        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleUAV);
-        m_HolderUAV.Swap(holder);
-        pDevice->CreateUnorderedAccessView(m_Resource.GetPtr(), nullptr, &uavDesc, m_HolderUAV.GetHandleCPU());
-    }
-
     return true;
 }
 
@@ -274,9 +226,6 @@ void VertexBuffer::Term()
     Dispose(resource);
     m_Stride = 0;
     m_HolderAlloc.Reset();
-
-    m_HolderSRV.Reset();
-    m_HolderUAV.Reset();
 }
 
 //-----------------------------------------------------------------------------
@@ -343,42 +292,6 @@ D3D12_GPU_VIRTUAL_ADDRESS VertexBuffer::GetGpuAddress() const
 }
 
 //-----------------------------------------------------------------------------
-//      SRV用CPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_CPU_DESCRIPTOR_HANDLE VertexBuffer::GetCpuHandleSRV() const
-{ return m_HolderSRV.GetHandleCPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用GPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_GPU_DESCRIPTOR_HANDLE VertexBuffer::GetGpuHandleSRV() const
-{ return m_HolderSRV.GetHandleGPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用バインドレスインデックスを取得します.
-//-----------------------------------------------------------------------------
-uint32_t VertexBuffer::GetBindlessIndexSRV() const
-{ return m_HolderSRV.GetIndex(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用CPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_CPU_DESCRIPTOR_HANDLE VertexBuffer::GetCpuHandleUAV() const
-{ return m_HolderUAV.GetHandleCPU(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用GPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_GPU_DESCRIPTOR_HANDLE VertexBuffer::GetGpuHandleUAV() const
-{ return m_HolderUAV.GetHandleGPU(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用バインドレスインデックスを取得します.
-//-----------------------------------------------------------------------------
-uint32_t VertexBuffer::GetBindlessIndexUAV() const
-{ return m_HolderUAV.GetIndex(); }
-
-//-----------------------------------------------------------------------------
 //      デバッグ名を設定します.
 //-----------------------------------------------------------------------------
 void VertexBuffer::SetName(LPCWSTR tag)
@@ -407,7 +320,7 @@ IndexBuffer::~IndexBuffer()
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool IndexBuffer::Init(uint64_t size, bool is16BitFormat, uint8_t options)
+bool IndexBuffer::Init(uint64_t size, bool is16BitFormat)
 {
     auto pDevice = GetD3D12Device();
 
@@ -416,10 +329,6 @@ bool IndexBuffer::Init(uint64_t size, bool is16BitFormat, uint8_t options)
         ELOG("Error : Invalid Argument.");
         return false;
     }
-
-    // 4-Byteアライメントにする.
-    if (!!(options & BUFFER_OPTION_SRV) || !!(options & BUFFER_OPTION_UAV))
-        size = RoundUp<uint64_t>(size, 4u);
 
     auto heapType = IsSupportGpuUploadHeap()
         ? D3D12_HEAP_TYPE_GPU_UPLOAD
@@ -488,54 +397,6 @@ bool IndexBuffer::Init(uint64_t size, bool is16BitFormat, uint8_t options)
 
     m_IsShortFormat = is16BitFormat;
 
-    const auto count = UINT(size / 4u);
-
-    if (!!(options & BUFFER_OPTION_SRV))
-    {
-        auto handleSRV = GetResourceDescriptorHeap()->Alloc(1);
-        if (!handleSRV.IsValid())
-        {
-            ELOGA("Error : DescriptorHeap::Alloc()");
-            return false;
-        }
-
-        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-        srvDesc.Format                      = DXGI_FORMAT_R32_TYPELESS;
-        srvDesc.ViewDimension               = D3D12_SRV_DIMENSION_BUFFER;
-        srvDesc.Shader4ComponentMapping     = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-        srvDesc.Buffer.FirstElement         = 0;
-        srvDesc.Buffer.NumElements          = count;
-        srvDesc.Buffer.StructureByteStride  = 0;
-        srvDesc.Buffer.Flags                = D3D12_BUFFER_SRV_FLAG_RAW;
-
-        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleSRV);
-        m_HolderSRV.Swap(holder);
-        pDevice->CreateShaderResourceView(m_Resource.GetPtr(), &srvDesc, m_HolderSRV.GetHandleCPU());
-    }
-
-    if (!!(options & BUFFER_OPTION_UAV))
-    {
-        auto handleUAV = GetResourceDescriptorHeap()->Alloc(1);
-        if (!handleUAV.IsValid())
-        {
-            ELOGA("Error : DescriptorHeap::Alloc()");
-            return false;
-        }
-
-        D3D12_UNORDERED_ACCESS_VIEW_DESC uavDesc = {};
-        uavDesc.Format                      = DXGI_FORMAT_R32_UINT;
-        uavDesc.ViewDimension               = D3D12_UAV_DIMENSION_BUFFER;
-        uavDesc.Buffer.FirstElement         = 0;
-        uavDesc.Buffer.NumElements          = count;
-        uavDesc.Buffer.StructureByteStride  = 0;
-        uavDesc.Buffer.CounterOffsetInBytes = 0;
-        uavDesc.Buffer.Flags                = D3D12_BUFFER_UAV_FLAG_RAW;
-
-        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleUAV);
-        m_HolderUAV.Swap(holder);
-        pDevice->CreateUnorderedAccessView(m_Resource.GetPtr(), nullptr, &uavDesc, m_HolderUAV.GetHandleCPU());
-    }
-
     return true;
 }
 
@@ -547,9 +408,6 @@ void IndexBuffer::Term()
     auto resource = m_Resource.Detach();
     Dispose(resource);
     m_HolderAlloc.Reset();
-
-    m_HolderSRV.Reset();
-    m_HolderUAV.Reset();
 }
 
 //-----------------------------------------------------------------------------
@@ -614,43 +472,6 @@ D3D12_GPU_VIRTUAL_ADDRESS IndexBuffer::GetGpuAddress() const
     { result = m_Resource->GetGPUVirtualAddress(); }
     return result;
 }
-
-
-//-----------------------------------------------------------------------------
-//      SRV用CPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_CPU_DESCRIPTOR_HANDLE IndexBuffer::GetCpuHandleSRV() const
-{ return m_HolderSRV.GetHandleCPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用GPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_GPU_DESCRIPTOR_HANDLE IndexBuffer::GetGpuHandleSRV() const
-{ return m_HolderSRV.GetHandleGPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用バインドレスインデックスを取得します.
-//-----------------------------------------------------------------------------
-uint32_t IndexBuffer::GetBindlessIndexSRV() const
-{ return m_HolderSRV.GetIndex(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用CPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_CPU_DESCRIPTOR_HANDLE IndexBuffer::GetCpuHandleUAV() const
-{ return m_HolderUAV.GetHandleCPU(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用GPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_GPU_DESCRIPTOR_HANDLE IndexBuffer::GetGpuHandleUAV() const
-{ return m_HolderUAV.GetHandleGPU(); }
-
-//-----------------------------------------------------------------------------
-//      UAV用バインドレスインデックスを取得します.
-//-----------------------------------------------------------------------------
-uint32_t IndexBuffer::GetBindlessIndexUAV() const
-{ return m_HolderUAV.GetIndex(); }
 
 //-----------------------------------------------------------------------------
 //      デバッグ名を設定します.

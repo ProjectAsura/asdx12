@@ -21,13 +21,13 @@ static const uint32_t kSkeletalMeshElementCount = 7;
 //      頂点バッファを初期化します.
 //-----------------------------------------------------------------------------
 template<typename T>
-bool InitVB(asdx::VertexBuffer& dst, const asdx::ArrayView<T>& src, uint8_t options)
+bool InitVB(asdx::VertexBuffer& dst, const asdx::ArrayView<T>& src)
 {
     // 存在しないものもいるので，空なら成功扱い.
     if (src.empty())
         return true;
 
-    if (!dst.Init(sizeof(T) * src.size(), sizeof(T), options))
+    if (!dst.Init(sizeof(T) * src.size(), sizeof(T)))
         return false;
 
     auto ptr = dst.MapAs<T>();
@@ -41,13 +41,13 @@ bool InitVB(asdx::VertexBuffer& dst, const asdx::ArrayView<T>& src, uint8_t opti
 //-----------------------------------------------------------------------------
 //      インデックスバッファを初期化します.
 //-----------------------------------------------------------------------------
-bool InitIB(asdx::IndexBuffer& dst, const asdx::ArrayView<uint32_t>& src, uint8_t options)
+bool InitIB(asdx::IndexBuffer& dst, const asdx::ArrayView<uint32_t>& src)
 {
     // 絶対に存在するはずなので，空なら失敗扱い.
     if (src.empty())
         return false;
 
-    if (!dst.Init(sizeof(uint32_t) * src.size(), false, options))
+    if (!dst.Init(sizeof(uint32_t) * src.size(), false))
         return false;
 
     auto ptr = dst.MapAs<uint32_t>();
@@ -82,7 +82,7 @@ Mesh::~Mesh()
 //-----------------------------------------------------------------------------
 //      初期化処理を行います.
 //-----------------------------------------------------------------------------
-bool Mesh::Init(const ResMesh& res, uint8_t options)
+bool Mesh::Init(const ResMesh& res)
 {
     // 引数チェック.
     if (res.Positions.empty() || res.VertexIndices.empty())
@@ -91,58 +91,57 @@ bool Mesh::Init(const ResMesh& res, uint8_t options)
         return false;
     }
 
-
     // 位置座標初期化.
-    if (!InitVB(m_Positions, res.Positions, options))
+    if (!InitVB(m_Positions, res.Positions))
     {
         ELOGA("Error : Positions Initialize Failed.");
         return false;
     }
 
     // 法線ベクトル初期化.
-    if (!InitVB(m_Normals, res.Normals, options))
+    if (!InitVB(m_Normals, res.Normals))
     {
         ELOGA("Error : Normals Initialize Failed.");
         return false;
     }
 
     // 接線ベクトル初期化.
-    if (!InitVB(m_Tangents, res.Tangents, options))
+    if (!InitVB(m_Tangents, res.Tangents))
     {
         ELOGA("Error : Tangents Initialize Failed.");
         return false;
     }
 
     // 頂点カラー初期化.
-    if (!InitVB(m_Colors, res.Colors, options))
+    if (!InitVB(m_Colors, res.Colors))
     {
         ELOGA("Error : Colors Initialize Failed.");
         return false;
     }
 
     // テクスチャ座標初期化.
-    if (!InitVB(m_TexCoords, res.TexCoords, options))
+    if (!InitVB(m_TexCoords, res.TexCoords))
     {
         ELOGA("Error : TexCoord Initialize Failed.");
         return false;
     }
 
     // ボーン番号初期化.
-    if (!InitVB(m_BoneIndices, res.BoneIndices, options))
+    if (!InitVB(m_BoneIndices, res.BoneIndices))
     {
         ELOGA("Error : BoneIndices Initialize Failed.");
         return false;
     }
 
     // ボーン重み初期化.
-    if (!InitVB(m_BoneWeights, res.BoneWeights, options))
+    if (!InitVB(m_BoneWeights, res.BoneWeights))
     {
         ELOGA("Error : BoneWeights Initialize Failed.");
         return false;
     }
 
     //  頂点インデックス初期化.
-    if (!InitIB(m_VertexIndices, res.VertexIndices, options))
+    if (!InitIB(m_VertexIndices, res.VertexIndices))
     {
         ELOGA("Error : VertexIndices Initialize Failed.");
         return false;

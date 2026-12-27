@@ -42,23 +42,21 @@ public:
     //! @brief      生成処理を行います.
     //! 
     //! @param[in]      res         モデルリソース.
-    //! @param[in]      options     バッファオプション.
     //! @param[out]     ppModel     モデルの格納先.
     //! @retval true    生成に成功.
     //! @retval false   生成に失敗.
     //-------------------------------------------------------------------------
-    static bool Create(const ResModel& res, uint8_t options, Model** ppModel);
+    static bool Create(const ResModel& res, Model** ppModel);
 
     //-------------------------------------------------------------------------
     //! @brief      生成処理を行います.
     //! 
     //! @param[in]      binary      モデルバイナリ.
-    //! @param[in]      options     バッファオプション.
     //! @param[out]     ppModel     モデルの格納先.
     //! @retval true    生成に成功.
     //! @retval false   生成に失敗.
     //-------------------------------------------------------------------------
-    static bool Create(const ModelBinary& binary, uint8_t options, Model** ppModel);
+    static bool Create(const ModelBinary& binary, Model** ppModel);
 
     //-------------------------------------------------------------------------
     //! @brief      参照カウントを上げます.
@@ -163,6 +161,13 @@ public:
     //-------------------------------------------------------------------------
     StringView FindName(uint64_t hash) const;
 
+    //-------------------------------------------------------------------------
+    //! @brief      ジオメトリ設定を取得します.
+    //! 
+    //! @return     ジオメトリ設定を返却します.
+    //-------------------------------------------------------------------------
+    std::vector<D3D12_RAYTRACING_GEOMETRY_DESC> GetGeometryDescs() const;
+
 private:
     ///////////////////////////////////////////////////////////////////////////
     // MeshBatch structure
@@ -202,21 +207,19 @@ private:
     //! @brief      初期化処理を行います.
     //! 
     //! @param[in]      res         モデルリソース.
-    //! @param[in]      options     バッファオプション.
     //! @retval true    初期化に成功.
     //! @retval false   初期化に失敗.
     //-------------------------------------------------------------------------
-    bool Init(const ResModel& res, uint8_t options);
+    bool Init(const ResModel& res);
 
     //-------------------------------------------------------------------------
     //! @brief      初期化処理を行います.
     //! 
     //! @param[in]      binary      モデルバイナリ.
-    //! @param[in]      options     バッファオプション.
     //! @retval true    初期化に成功.
     //! @retval false   初期化に失敗.
     //-------------------------------------------------------------------------
-    bool Init(const ModelBinary& binary, uint8_t options);
+    bool Init(const ModelBinary& binary);
 
     //-------------------------------------------------------------------------
     //! @brief      終了処理を行います.

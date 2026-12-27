@@ -814,7 +814,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
         auto size = sizeof(vertices);
         auto stride = uint32_t(sizeof(vertices[0]));
 
-        if (!m_QuadVB.Init(size, stride, BUFFER_OPTION_NONE))
+        if (!m_QuadVB.Init(size, stride))
         {
             ELOGA("Error : VertexBuffer::Init() Failed.");
             return false;

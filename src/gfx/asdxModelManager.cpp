@@ -85,7 +85,7 @@ void ModelManager::Term()
 //-----------------------------------------------------------------------------
 //      生成または取得処理を行います.
 //-----------------------------------------------------------------------------
-ModelHolder ModelManager::GetOrCreate(const char* fullPath, uint8_t options)
+ModelHolder ModelManager::GetOrCreate(const char* fullPath)
 {
     // 引数チェック.
     if (fullPath == nullptr)
@@ -96,7 +96,6 @@ ModelHolder ModelManager::GetOrCreate(const char* fullPath, uint8_t options)
 
     // ファイルハッシュを求める.
     auto hash = CalcHash(fullPath);
-    hash = CalcHashWithSeed(&options, sizeof(options), hash);
 
     ScopedLock<SpinLock> locker(m_SpinLock);
     auto itr = m_Models.find(hash);
@@ -120,7 +119,7 @@ ModelHolder ModelManager::GetOrCreate(const char* fullPath, uint8_t options)
 
     // モデル生成.
     Model* pModel = nullptr;
-    if (!Model::Create(binary, options, &pModel))
+    if (!Model::Create(binary, &pModel))
     {
         ELOG("Error : Model Create Failed. path = %s", fullPath);
         return ModelHolder();

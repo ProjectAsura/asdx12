@@ -54,11 +54,10 @@ public:
     //! @brief      初期化処理を行います.
     //! 
     //! @param[in]      res             リソースメッシュです.
-    //! @param[in]      options         バッファオプションです.
     //! @retval true    初期化に成功.
     //! @retval false   初期化に失敗.
     //-------------------------------------------------------------------------
-    bool Init(const ResMesh& res, uint8_t options);
+    bool Init(const ResMesh& res);
 
     //-------------------------------------------------------------------------
     //! @brief      終了処理を行います.
