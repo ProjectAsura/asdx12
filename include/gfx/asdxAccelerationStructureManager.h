@@ -10,6 +10,7 @@
 //-----------------------------------------------------------------------------
 #include <cstdint>
 #include <gfx/asdxBuffer.h>
+#include <gfx/asdxMaterialManager.h>
 #include <gfx/asdxModelManager.h>
 
 
@@ -29,6 +30,22 @@ struct AccelerationStructureInstanceData
     BindlessIndex   IndexBuffer;
     uint32_t        MaterialIndex;          //!< 未設定の場合はUINT32_MAX.
     uint32_t        Reserved;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+// BasicMaterialData structure
+///////////////////////////////////////////////////////////////////////////////
+struct BasicMaterialData
+{
+    Vector4         BaseColor;      //!< ベースカラーとアルファ値.
+    Vector3         Orm;            //!< オクルージョン/ ラフネス/ メタルネス.
+    float           Ior;            //!< 屈折率.
+    Vector3         Emissive;       //!< エミッシブ.
+    float           AlphaCutOff;    //!< アルファテスト値.
+    BindlessIndex   BaseColorMap;   //!< ベースカラーマップ.
+    BindlessIndex   NormalMap;      //!< 法線マップ.
+    BindlessIndex   OrmMap;         //!< オクルージョン/ ラフネス/ メタルネスマップ.
+    BindlessIndex   EmissiveMap;    //!< エミッシブマップ.
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -82,6 +99,11 @@ public:
     //-------------------------------------------------------------------------
     const StructuredBuffer& GetInstanceTables() const;
 
+    //-------------------------------------------------------------------------
+    //! @brief      マテリアルテーブルを取得します.
+    //-------------------------------------------------------------------------
+    const StructuredBuffer& GetMaterialTables() const;
+
 private:
     //=========================================================================
     // private variabbles.
@@ -89,9 +111,12 @@ private:
     AccelerationStructure                 m_TLAS;
     std::vector<AccelerationStructure>    m_BLAS;
     std::vector<ModelHolder>              m_Models;
+    std::vector<MaterialHolder>           m_Materials;
     StructuredBuffer                      m_InstanceTables;
+    StructuredBuffer                      m_MaterialTables;
     std::vector<DescriptorHolder>         m_MeshSRVs;
     std::vector<size_t>                   m_ModelMeshOffsets;
+    std::vector<size_t>                   m_ModelMaterialOffsets;
 
     //=========================================================================
     // private methods.
@@ -106,6 +131,11 @@ private:
     //! @brief      メッシュのSRVを生成します.
     //-------------------------------------------------------------------------
     bool CreateMeshSRVs();
+
+    //-------------------------------------------------------------------------
+    //! @brief      マテリアルを読み込み，テーブルを生成します.
+    //-------------------------------------------------------------------------
+    bool CreateMaterialTable();
 
     //-------------------------------------------------------------------------
     //! @brief      BLASを構築します.

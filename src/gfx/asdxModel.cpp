@@ -216,6 +216,7 @@ void Model::Term()
     m_Batches.shrink_to_fit();
 
     m_HashTable.clear();
+    m_SourcePath.clear();
 
     m_MeshInstanceCount = 0;
 }
@@ -374,6 +375,25 @@ std::vector<D3D12_RAYTRACING_GEOMETRY_DESC> Model::GetGeometryDescs() const
     }
 
     return descs;
+}
+
+//-----------------------------------------------------------------------------
+//      モデルファイルパスを取得します.
+//-----------------------------------------------------------------------------
+StringView Model::GetSourcePath() const
+{ return StringView(m_SourcePath.c_str()); }
+
+//-----------------------------------------------------------------------------
+//      モデルファイルパスを設定します.
+//-----------------------------------------------------------------------------
+void Model::SetSourcePath(const char* path)
+{
+    if (path == nullptr)
+    {
+        m_SourcePath.clear();
+        return;
+    }
+    m_SourcePath.assign(path, std::char_traits<char>::length(path));
 }
 
 //-----------------------------------------------------------------------------

@@ -124,6 +124,7 @@ ModelHolder ModelManager::GetOrCreate(const char* fullPath)
         ELOG("Error : Model Create Failed. path = %s", fullPath);
         return ModelHolder();
     }
+    pModel->SetSourcePath(fullPath);
 
     // モデルを登録.
     m_Models[hash] = pModel;

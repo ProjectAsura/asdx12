@@ -10,6 +10,7 @@
 //-----------------------------------------------------------------------------
 #include <unordered_map>
 #include <fnd/asdxRef.h>
+#include <fnd/asdxString.h>
 #include <res/asdxResModel.h>
 #include <gfx/asdxMesh.h>
 #include <gfx/asdxMaterial.h>
@@ -26,7 +27,7 @@ class Model final : public IReference
     //=========================================================================
     // list of friend classes and methods.
     //=========================================================================
-    /* NOTHING */
+    friend class ModelManager;
 
 public:
      //=========================================================================
@@ -168,6 +169,14 @@ public:
     //-------------------------------------------------------------------------
     std::vector<D3D12_RAYTRACING_GEOMETRY_DESC> GetGeometryDescs() const;
 
+    //-------------------------------------------------------------------------
+    //! @brief      モデルファイルパスを取得します.
+    //! 
+    //! @return     モデルファイルパスを返却します.
+    //! @note       フルパスです.
+    //-------------------------------------------------------------------------
+    StringView GetSourcePath() const;
+
 private:
     ///////////////////////////////////////////////////////////////////////////
     // MeshBatch structure
@@ -187,6 +196,7 @@ private:
     std::vector<MeshBatch>                  m_Batches;
     Skeleton                                m_Skeleton;
     std::unordered_map<uint64_t, String>    m_HashTable;
+    String                                  m_SourcePath;   //!< モデルファイパス(フルパス).
     uint64_t                                m_MeshInstanceCount = 0;
 
     //=========================================================================
@@ -225,6 +235,13 @@ private:
     //! @brief      終了処理を行います.
     //-------------------------------------------------------------------------
     void Term();
+
+    //-------------------------------------------------------------------------
+    //! @brief      モデルファイルパスを設定します.
+    //! 
+    //! @param[in]      path        設定するパス.
+    //-------------------------------------------------------------------------
+    void SetSourcePath(const char* path);
 
     Model             (const Model&) = delete;
     Model& operator = (const Model&) = delete;

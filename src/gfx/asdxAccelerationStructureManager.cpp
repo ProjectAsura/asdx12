@@ -8,10 +8,32 @@
 // Includes
 //-----------------------------------------------------------------------------
 #include <cstring>
+#include <string>
 #include <fnd/asdxLogger.h>
+#include <fnd/asdxPath.h>
 #include <gfx/asdxAccelerationStructureManager.h>
 #include <gfx/asdxDescriptorHeap.h>
 #include <gfx/asdxDevice.h>
+#include <gfx/asdxTexture.h>
+
+
+namespace {
+
+struct RuntimeBasicMaterialParams
+{
+    asdx::Vector3 BaseColor;
+    float         Alpha;
+    float         Occlusion;
+    float         Roughness;
+    float         Metalness;
+    float         Ior;
+    asdx::Vector3 Emissive;
+    float         AlphaCutOff;
+};
+
+static_assert(sizeof(RuntimeBasicMaterialParams) == 48, "Unexpected basic material parameter layout.");
+
+} // namespace
 
 
 namespace asdx {
@@ -57,9 +79,17 @@ void AccelerationStructureManager::ResetBuildResources()
     m_MeshSRVs.shrink_to_fit();
 
     m_InstanceTables.Term();
+    m_MaterialTables.Term();
+
+    for(size_t i=0; i<m_Materials.size(); ++i)
+    { m_Materials[i].Reset(); }
+    m_Materials.clear();
+    m_Materials.shrink_to_fit();
 
     m_ModelMeshOffsets.clear();
     m_ModelMeshOffsets.shrink_to_fit();
+    m_ModelMaterialOffsets.clear();
+    m_ModelMaterialOffsets.shrink_to_fit();
 }
 
 //-----------------------------------------------------------------------------
@@ -87,6 +117,8 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
     do
     {
         if (!CreateMeshSRVs())
+            break;
+        if (!CreateMaterialTable())
             break;
         if (!BuildBLAS(pCmd, instances, instanceData))
             break;
@@ -224,6 +256,112 @@ bool AccelerationStructureManager::CreateMeshSRVs()
 }
 
 //-----------------------------------------------------------------------------
+//      マテリアルを読み込み，GPUテーブルを生成します.
+//-----------------------------------------------------------------------------
+bool AccelerationStructureManager::CreateMaterialTable()
+{
+    std::vector<BasicMaterialData> materialData;
+    m_ModelMaterialOffsets.reserve(m_Models.size());
+
+    for(size_t modelIndex=0; modelIndex<m_Models.size(); ++modelIndex)
+    {
+        const auto* pModel = m_Models[modelIndex].GetResource();
+        if (pModel == nullptr)
+        {
+            ELOGA("Error : Model[%zu] is invalid.", modelIndex);
+            return false;
+        }
+
+        m_ModelMaterialOffsets.push_back(materialData.size());
+        const auto sourcePath = pModel->GetSourcePath();
+        if (pModel->GetMaterialCount() > 0 && sourcePath.IsNullOrEmpty())
+        {
+            ELOGA("Error : Model[%zu] has materials but no source path.", modelIndex);
+            return false;
+        }
+
+        for(size_t materialIndex=0; materialIndex<pModel->GetMaterialCount(); ++materialIndex)
+        {
+            const auto materialName = pModel->FindName(pModel->GetMaterial(materialIndex));
+            if (materialName.IsNullOrEmpty())
+            {
+                ELOGA("Error : Model[%zu] Material[%zu] name is invalid.", modelIndex, materialIndex);
+                return false;
+            }
+
+            const auto materialPath = (
+                fs::path(sourcePath.c_str()).parent_path()
+                / "materials"
+                / (std::string(materialName.c_str()) + ".mtb")).string();
+            auto materialHolder = MaterialManager::Instance().GetOrCreate(
+                materialPath.c_str(), MATERIAL_FLAG_NO_CBV);
+            if (!materialHolder.IsValid())
+            {
+                ELOGA("Error : Material[%zu] load failed. path = %s", materialIndex, materialPath.c_str());
+                return false;
+            }
+
+            m_Materials.emplace_back();
+            m_Materials.back().Swap(materialHolder);
+            const auto* pMaterial = m_Materials.back().GetResource();
+            if (pMaterial == nullptr 
+             || pMaterial->GetParams() == nullptr
+             || pMaterial->GetParamsSize() < sizeof(RuntimeBasicMaterialParams))
+            {
+                ELOGA("Error : Material[%zu] has invalid basic parameters.", materialIndex);
+                return false;
+            }
+
+            RuntimeBasicMaterialParams params = {};
+            std::memcpy(&params, pMaterial->GetParams(), sizeof(params));
+
+            BasicMaterialData data = {};
+            data.BaseColor = Vector4(params.BaseColor.x, params.BaseColor.y, params.BaseColor.z, params.Alpha);
+            data.Orm       = Vector3(params.Occlusion, params.Roughness, params.Metalness);
+            data.Ior       = params.Ior;
+            data.Emissive  = params.Emissive;
+            data.AlphaCutOff = params.AlphaCutOff;
+
+            auto getTextureIndex = [pMaterial](uint32_t index)
+            {
+                if (index >= pMaterial->GetTextureCount())
+                    return BindlessIndex(UINT32_MAX);
+                const auto* pTexture = pMaterial->GetTexture(index).GetResource();
+                return (pTexture != nullptr) ? pTexture->GetBindlessIndex() : BindlessIndex(UINT32_MAX);
+            };
+            data.BaseColorMap = getTextureIndex(0);
+            data.NormalMap    = getTextureIndex(1);
+            data.OrmMap       = getTextureIndex(2);
+            data.EmissiveMap  = getTextureIndex(3);
+            materialData.push_back(data);
+        }
+    }
+
+    if (materialData.empty())
+        return true;
+
+    if (!m_MaterialTables.Init(
+        materialData.size(),
+        sizeof(BasicMaterialData),
+        D3D12_RESOURCE_STATE_GENERIC_READ,
+        BUFFER_OPTION_SRV))
+    {
+        ELOGA("Error : Material table initialization failed.");
+        return false;
+    }
+
+    auto* pData = m_MaterialTables.MapAs<BasicMaterialData>();
+    if (pData == nullptr)
+    {
+        ELOGA("Error : Material table mapping failed.");
+        return false;
+    }
+    std::memcpy(pData, materialData.data(), sizeof(BasicMaterialData) * materialData.size());
+    m_MaterialTables.Unmap();
+    return true;
+}
+
+//-----------------------------------------------------------------------------
 //      BLASとTLASインスタンス情報を生成します.
 //-----------------------------------------------------------------------------
 bool AccelerationStructureManager::BuildBLAS
@@ -310,6 +448,24 @@ bool AccelerationStructureManager::BuildBLAS
                     data.TexCoordBuffer = (mesh.GetTexCoords().GetResource() != nullptr) ? descriptor.GetIndex(2) : UINT32_MAX;
                     data.IndexBuffer    = descriptor.GetIndex(3);
                     data.MaterialIndex  = UINT32_MAX;
+
+                    const auto materialId = mesh.GetMaterialId();
+                    if (materialId != UINT32_MAX)
+                    {
+                        if (materialId >= pModel->GetMaterialCount())
+                        {
+                            ELOGA("Error : Model[%zu] Mesh[%zu] has an invalid material index.", i, meshIndex);
+                            return false;
+                        }
+
+                        const auto materialIndex = m_ModelMaterialOffsets[i] + materialId;
+                        if (materialIndex >= m_Materials.size() || materialIndex > UINT32_MAX)
+                        {
+                            ELOGA("Error : Model[%zu] Mesh[%zu] material table index is out of range.", i, meshIndex);
+                            return false;
+                        }
+                        data.MaterialIndex = uint32_t(materialIndex);
+                    }
                     instanceData.push_back(data);
                 }
             }
@@ -418,5 +574,11 @@ const AccelerationStructure& AccelerationStructureManager::GetTLAS() const
 //-----------------------------------------------------------------------------
 const StructuredBuffer& AccelerationStructureManager::GetInstanceTables() const
 { return m_InstanceTables; }
+
+//-----------------------------------------------------------------------------
+//      マテリアルテーブルを取得します.
+//-----------------------------------------------------------------------------
+const StructuredBuffer& AccelerationStructureManager::GetMaterialTables() const
+{ return m_MaterialTables; }
 
 } // namespace asdx
