@@ -626,6 +626,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
                 D3D12_MESSAGE_ID denyIds[] = {
                     D3D12_MESSAGE_ID_CLEARRENDERTARGETVIEW_MISMATCHINGCLEARVALUE,
                     D3D12_MESSAGE_ID_CLEARDEPTHSTENCILVIEW_MISMATCHINGCLEARVALUE,
+                    D3D12_MESSAGE_ID_DEPRECATED_API,
                 };
 
                 // 無視するメッセージレベル.
