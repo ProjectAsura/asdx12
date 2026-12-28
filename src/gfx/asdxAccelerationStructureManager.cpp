@@ -15,23 +15,11 @@
 #include <gfx/asdxDescriptorHeap.h>
 #include <gfx/asdxDevice.h>
 #include <gfx/asdxTexture.h>
-
+#include <res/asdxResMaterial.h>
 
 namespace {
 
-struct RuntimeBasicMaterialParams
-{
-    asdx::Vector3 BaseColor;
-    float         Alpha;
-    float         Occlusion;
-    float         Roughness;
-    float         Metalness;
-    float         Ior;
-    asdx::Vector3 Emissive;
-    float         AlphaCutOff;
-};
-
-static_assert(sizeof(RuntimeBasicMaterialParams) == 48, "Unexpected basic material parameter layout.");
+static_assert(sizeof(asdx::ResMaterialBasicParam) == 48, "Unexpected basic material parameter layout.");
 
 } // namespace
 
@@ -306,18 +294,18 @@ bool AccelerationStructureManager::CreateMaterialTable()
             const auto* pMaterial = m_Materials.back().GetResource();
             if (pMaterial == nullptr 
              || pMaterial->GetParams() == nullptr
-             || pMaterial->GetParamsSize() < sizeof(RuntimeBasicMaterialParams))
+             || pMaterial->GetParamsSize() < sizeof(ResMaterialBasicParam))
             {
                 ELOGA("Error : Material[%zu] has invalid basic parameters.", materialIndex);
                 return false;
             }
 
-            RuntimeBasicMaterialParams params = {};
+            ResMaterialBasicParam params = {};
             std::memcpy(&params, pMaterial->GetParams(), sizeof(params));
 
             BasicMaterialData data = {};
-            data.BaseColor = Vector4(params.BaseColor.x, params.BaseColor.y, params.BaseColor.z, params.Alpha);
-            data.Orm       = Vector3(params.Occlusion, params.Roughness, params.Metalness);
+            data.BaseColor = params.BaseColor;
+            data.Orm       = params.Orm;
             data.Ior       = params.Ior;
             data.Emissive  = params.Emissive;
             data.AlphaCutOff = params.AlphaCutOff;
@@ -443,11 +431,11 @@ bool AccelerationStructureManager::BuildBLAS
                     const auto& descriptor = m_MeshSRVs[m_ModelMeshOffsets[i] + meshIndex];
 
                     AccelerationStructureInstanceData data = {};
-                    data.PositionBuffer = descriptor.GetIndex();
-                    data.NormalBuffer   = (mesh.GetNormals  ().GetResource() != nullptr) ? descriptor.GetIndex(1) : UINT32_MAX;
-                    data.TexCoordBuffer = (mesh.GetTexCoords().GetResource() != nullptr) ? descriptor.GetIndex(2) : UINT32_MAX;
-                    data.IndexBuffer    = descriptor.GetIndex(3);
-                    data.MaterialIndex  = UINT32_MAX;
+                    data.PositionBuffer     = descriptor.GetIndex();
+                    data.NormalBuffer       = (mesh.GetNormals  ().GetResource() != nullptr) ? descriptor.GetIndex(1) : UINT32_MAX;
+                    data.TexCoordBuffer     = (mesh.GetTexCoords().GetResource() != nullptr) ? descriptor.GetIndex(2) : UINT32_MAX;
+                    data.VertexIndexBuffer  = descriptor.GetIndex(3);
+                    data.MaterialIndex      = UINT32_MAX;
 
                     const auto materialId = mesh.GetMaterialId();
                     if (materialId != UINT32_MAX)

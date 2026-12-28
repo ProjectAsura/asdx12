@@ -43,10 +43,10 @@ enum CullMode : uint8_t
 ///////////////////////////////////////////////////////////////////////////////
 struct ResMaterialBasicParam
 {
-    Float4  BaseColor   = Float4(1.0f, 1.0f, 1.0f, 1.0f);   //!< ベースカラー乗算値.
-    Float3  Orm         = Float3(1.0f, 1.0f, 1.0f);         //!< オクルージョン，ラフネス, メタルネス乗算値.
+    Vector4 BaseColor   = Vector4(1.0f, 1.0f, 1.0f, 1.0f);   //!< ベースカラー乗算値.
+    Vector3 Orm         = Vector3(1.0f, 1.0f, 1.0f);         //!< オクルージョン，ラフネス, メタルネス乗算値.
     float   Ior         = 1.0f;                             //!< 屈折率.
-    Float3  Emissive    = Float3(0.0f, 0.0f, 0.0f);         //!< エミッシブ乗算値.
+    Vector3 Emissive    = Vector3(0.0f, 0.0f, 0.0f);         //!< エミッシブ乗算値.
     float   AlphaCutOff = 0.0f;                             //!< アルファテスト閾値.
 };
 

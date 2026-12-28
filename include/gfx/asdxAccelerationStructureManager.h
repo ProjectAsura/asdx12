@@ -24,11 +24,11 @@ using BindlessIndex = uint32_t;
 ///////////////////////////////////////////////////////////////////////////////
 struct AccelerationStructureInstanceData
 {
-    BindlessIndex   PositionBuffer;
-    BindlessIndex   NormalBuffer;
-    BindlessIndex   TexCoordBuffer;         //!< 未設定の場合はUINT32_MAX.
-    BindlessIndex   IndexBuffer;
-    uint32_t        MaterialIndex;          //!< 未設定の場合はUINT32_MAX.
+    BindlessIndex   PositionBuffer;         //!< 位置座標バッファ.
+    BindlessIndex   NormalBuffer;           //!< 法線バッファ.
+    BindlessIndex   TexCoordBuffer;         //!< テクスチャ座標バッファ.
+    BindlessIndex   VertexIndexBuffer;      //!< 頂点インデックスバッファ.
+    uint32_t        MaterialIndex;          //!< マテリアル番号.
     uint32_t        Reserved;
 };
 
