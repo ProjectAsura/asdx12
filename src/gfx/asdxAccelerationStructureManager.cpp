@@ -7,6 +7,7 @@
 //-----------------------------------------------------------------------------
 // Includes
 //-----------------------------------------------------------------------------
+#include <cassert>
 #include <cstring>
 #include <string>
 #include <fnd/asdxLogger.h>
@@ -15,6 +16,7 @@
 #include <gfx/asdxDescriptorHeap.h>
 #include <gfx/asdxDevice.h>
 #include <gfx/asdxTexture.h>
+#include <gfx/asdxTextureManager.h>
 #include <res/asdxResMaterial.h>
 
 namespace {
@@ -143,7 +145,7 @@ bool AccelerationStructureManager::CreateMeshSRVs()
     size_t meshCount = 0;
     for(size_t i=0; i<m_Models.size(); ++i)
     {
-        const auto* pModel = m_Models[i].GetResource();
+        const auto pModel = m_Models[i].GetResource();
         if (pModel == nullptr)
         {
             ELOGA("Error : Model[%zu] is invalid.", i);
@@ -162,6 +164,7 @@ bool AccelerationStructureManager::CreateMeshSRVs()
         for(size_t j=0; j<pModel->GetMeshCount(); ++j)
         {
             const auto& mesh = pModel->GetMesh(j);
+
             auto pVertexBuffer   = mesh.GetPositions    ().GetResource();
             auto pNormalBuffer   = mesh.GetNormals      ().GetResource();
             auto pTexCoordBuffer = mesh.GetTexCoords    ().GetResource();
@@ -251,6 +254,41 @@ bool AccelerationStructureManager::CreateMaterialTable()
     std::vector<BasicMaterialData> materialData;
     m_ModelMaterialOffsets.reserve(m_Models.size());
 
+    auto& textureManager = TextureManager::Instance();
+
+    // 未設定テクスチャの参照先として，TextureManagerの既定テクスチャを取得します.
+    auto defaultBaseColor   = textureManager.GetOrCreate("default.BaseColor");
+    auto defaultNormal      = textureManager.GetOrCreate("default.Normal");
+    auto defaultOrm         = textureManager.GetOrCreate("default.Orm");
+    auto defaultEmissive    = textureManager.GetOrCreate("default.TransparentBlack");
+    assert(defaultBaseColor.IsValid());
+    assert(defaultNormal   .IsValid());
+    assert(defaultOrm      .IsValid());
+    assert(defaultEmissive .IsValid());
+
+    const auto defaultBaseColorIndex = defaultBaseColor.GetResource()->GetBindlessIndex();
+    const auto defaultNormalIndex    = defaultNormal   .GetResource()->GetBindlessIndex();
+    const auto defaultOrmIndex       = defaultOrm      .GetResource()->GetBindlessIndex();
+    const auto defaultEmissiveIndex  = defaultEmissive .GetResource()->GetBindlessIndex();
+    assert(defaultBaseColorIndex != UINT32_MAX);
+    assert(defaultNormalIndex    != UINT32_MAX);
+    assert(defaultOrmIndex       != UINT32_MAX);
+    assert(defaultEmissiveIndex  != UINT32_MAX);
+
+    // マテリアル未指定のメッシュが参照するため，無効マテリアルをテーブルの0番に置きます.
+    ResMaterialBasicParam defaultParams = {};
+    BasicMaterialData invalidMaterial = {};
+    invalidMaterial.BaseColor      = defaultParams.BaseColor;
+    invalidMaterial.Orm            = defaultParams.Orm;
+    invalidMaterial.Ior            = defaultParams.Ior;
+    invalidMaterial.Emissive       = defaultParams.Emissive;
+    invalidMaterial.AlphaCutOff    = defaultParams.AlphaCutOff;
+    invalidMaterial.BaseColorMap   = defaultBaseColorIndex;
+    invalidMaterial.NormalMap      = defaultNormalIndex;
+    invalidMaterial.OrmMap         = defaultOrmIndex;
+    invalidMaterial.EmissiveMap    = defaultEmissiveIndex;
+    materialData.push_back(invalidMaterial);
+
     for(size_t modelIndex=0; modelIndex<m_Models.size(); ++modelIndex)
     {
         const auto* pModel = m_Models[modelIndex].GetResource();
@@ -277,6 +315,7 @@ bool AccelerationStructureManager::CreateMaterialTable()
                 return false;
             }
 
+            // モデルファイルの隣にあるmaterialsフォルダーから，マテリアル名.mtbを読み込みます.
             const auto materialPath = (
                 fs::path(sourcePath.c_str()).parent_path()
                 / "materials"
@@ -292,7 +331,7 @@ bool AccelerationStructureManager::CreateMaterialTable()
             m_Materials.emplace_back();
             m_Materials.back().Swap(materialHolder);
             const auto* pMaterial = m_Materials.back().GetResource();
-            if (pMaterial == nullptr 
+            if (pMaterial == nullptr
              || pMaterial->GetParams() == nullptr
              || pMaterial->GetParamsSize() < sizeof(ResMaterialBasicParam))
             {
@@ -304,29 +343,30 @@ bool AccelerationStructureManager::CreateMaterialTable()
             std::memcpy(&params, pMaterial->GetParams(), sizeof(params));
 
             BasicMaterialData data = {};
-            data.BaseColor = params.BaseColor;
-            data.Orm       = params.Orm;
-            data.Ior       = params.Ior;
-            data.Emissive  = params.Emissive;
-            data.AlphaCutOff = params.AlphaCutOff;
+            data.BaseColor      = params.BaseColor;
+            data.Orm            = params.Orm;
+            data.Ior            = params.Ior;
+            data.Emissive       = params.Emissive;
+            data.AlphaCutOff    = params.AlphaCutOff;
 
-            auto getTextureIndex = [pMaterial](uint32_t index)
+            // スロット未定義・無効なテクスチャは，マップの用途に対応する既定値へ置き換えます.
+            auto getTextureIndex = [pMaterial](uint32_t index, BindlessIndex defaultIndex)
             {
                 if (index >= pMaterial->GetTextureCount())
-                    return BindlessIndex(UINT32_MAX);
-                const auto* pTexture = pMaterial->GetTexture(index).GetResource();
-                return (pTexture != nullptr) ? pTexture->GetBindlessIndex() : BindlessIndex(UINT32_MAX);
+                    return defaultIndex;
+                const auto pTexture = pMaterial->GetTexture(index).GetResource();
+                if (pTexture == nullptr)
+                    return defaultIndex;
+                const auto textureIndex = pTexture->GetBindlessIndex();
+                return (textureIndex != UINT32_MAX) ? textureIndex : defaultIndex;
             };
-            data.BaseColorMap = getTextureIndex(0);
-            data.NormalMap    = getTextureIndex(1);
-            data.OrmMap       = getTextureIndex(2);
-            data.EmissiveMap  = getTextureIndex(3);
+            data.BaseColorMap = getTextureIndex(0, defaultBaseColorIndex);
+            data.NormalMap    = getTextureIndex(1, defaultNormalIndex);
+            data.OrmMap       = getTextureIndex(2, defaultOrmIndex);
+            data.EmissiveMap  = getTextureIndex(3, defaultEmissiveIndex);
             materialData.push_back(data);
         }
     }
-
-    if (materialData.empty())
-        return true;
 
     if (!m_MaterialTables.Init(
         materialData.size(),
@@ -338,7 +378,7 @@ bool AccelerationStructureManager::CreateMaterialTable()
         return false;
     }
 
-    auto* pData = m_MaterialTables.MapAs<BasicMaterialData>();
+    auto pData = m_MaterialTables.MapAs<BasicMaterialData>();
     if (pData == nullptr)
     {
         ELOGA("Error : Material table mapping failed.");
@@ -415,6 +455,7 @@ bool AccelerationStructureManager::BuildBLAS
                     return false;
                 }
 
+                // InstanceIDをインスタンスデータの先頭要素に対応させ，シェーダーから参照できるようにします.
                 D3D12_RAYTRACING_INSTANCE_DESC instanceDesc = {};
                 std::memcpy(instanceDesc.Transform, batch.Instances[k].Transform.m, sizeof(instanceDesc.Transform));
                 instanceDesc.InstanceID                          = UINT(instanceData.size());
@@ -426,16 +467,34 @@ bool AccelerationStructureManager::BuildBLAS
 
                 for(size_t meshSlot=0; meshSlot<batch.Meshes.size(); ++meshSlot)
                 {
-                    const auto meshIndex = batch.Meshes[meshSlot];
-                    const auto& mesh = pModel->GetMesh(meshIndex);
+                    const auto  meshIndex  = batch.Meshes[meshSlot];
+                    const auto& mesh       = pModel->GetMesh(meshIndex);
                     const auto& descriptor = m_MeshSRVs[m_ModelMeshOffsets[i] + meshIndex];
 
+                    // 法線は必須バッファとして検証し，テクスチャ座標が無い場合のみUINT32_MAXを番兵値にします.
                     AccelerationStructureInstanceData data = {};
-                    data.PositionBuffer     = descriptor.GetIndex();
-                    data.NormalBuffer       = (mesh.GetNormals  ().GetResource() != nullptr) ? descriptor.GetIndex(1) : UINT32_MAX;
-                    data.TexCoordBuffer     = (mesh.GetTexCoords().GetResource() != nullptr) ? descriptor.GetIndex(2) : UINT32_MAX;
-                    data.VertexIndexBuffer  = descriptor.GetIndex(3);
-                    data.MaterialIndex      = UINT32_MAX;
+                    data.PositionBuffer = descriptor.GetIndex();
+
+                    const auto pNormalBuffer = mesh.GetNormals().GetResource();
+                    assert(pNormalBuffer != nullptr);
+                    data.NormalBuffer = descriptor.GetIndex(1);
+                    assert(data.NormalBuffer != UINT32_MAX);
+
+                    const auto pTexCoordBuffer = mesh.GetTexCoords().GetResource();
+                    if (pTexCoordBuffer != nullptr)
+                    {
+                        data.TexCoordBuffer = descriptor.GetIndex(2);
+                        assert(data.TexCoordBuffer != UINT32_MAX);
+                    }
+                    else
+                    {
+                        data.TexCoordBuffer = UINT32_MAX;
+                    }
+
+                    data.VertexIndexBuffer = descriptor.GetIndex(3);
+
+                    // マテリアル未指定時は，CreateMaterialTableで先頭に置いた無効マテリアルを参照します.
+                    data.MaterialIndex = 0;
 
                     const auto materialId = mesh.GetMaterialId();
                     if (materialId != UINT32_MAX)
@@ -447,7 +506,7 @@ bool AccelerationStructureManager::BuildBLAS
                         }
 
                         const auto materialIndex = m_ModelMaterialOffsets[i] + materialId;
-                        if (materialIndex >= m_Materials.size() || materialIndex > UINT32_MAX)
+                        if (materialIndex > m_Materials.size() || materialIndex > UINT32_MAX)
                         {
                             ELOGA("Error : Model[%zu] Mesh[%zu] material table index is out of range.", i, meshIndex);
                             return false;
