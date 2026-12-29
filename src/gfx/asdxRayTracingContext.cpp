@@ -1,6 +1,6 @@
 ﻿//-----------------------------------------------------------------------------
-// File : asdxAccelerationStructureManager.cpp
-// Desc : Ray Tracing Acceleration Structure Manager.
+// File : asdxRayTracingContext.cpp
+// Desc : Ray Tracing Context
 // Copyright(c) Project Asura. All right reserved.
 //-----------------------------------------------------------------------------
 
@@ -12,36 +12,33 @@
 #include <string>
 #include <fnd/asdxLogger.h>
 #include <fnd/asdxPath.h>
-#include <gfx/asdxAccelerationStructureManager.h>
+#include <gfx/asdxRayTracingContext.h>
 #include <gfx/asdxDescriptorHeap.h>
 #include <gfx/asdxDevice.h>
 #include <gfx/asdxTexture.h>
 #include <gfx/asdxTextureManager.h>
 #include <res/asdxResMaterial.h>
 
-namespace {
-
-static_assert(sizeof(asdx::ResMaterialBasicParam) == 48, "Unexpected basic material parameter layout.");
-
-} // namespace
 
 
 namespace asdx {
 
+static_assert(sizeof(asdx::ResMaterialBasicParam) == 48, "Unexpected basic material parameter layout.");
+
 ///////////////////////////////////////////////////////////////////////////////
-// AccelerationstructureMangaer class
+// RayTracingContext class
 ///////////////////////////////////////////////////////////////////////////////
 
 //-----------------------------------------------------------------------------
 //      デストラクタです.
 //-----------------------------------------------------------------------------
-AccelerationStructureManager::~AccelerationStructureManager()
+RayTracingContext::~RayTracingContext()
 { Reset(); }
 
 //-----------------------------------------------------------------------------
 //      リセット処理を行います.
 //-----------------------------------------------------------------------------
-void AccelerationStructureManager::Reset()
+void RayTracingContext::Reset()
 {
     ResetBuildResources();
 
@@ -54,7 +51,7 @@ void AccelerationStructureManager::Reset()
 //-----------------------------------------------------------------------------
 //      ビルド済みリソースを解放します.
 //-----------------------------------------------------------------------------
-void AccelerationStructureManager::ResetBuildResources()
+void RayTracingContext::ResetBuildResources()
 {
     m_TLAS.Term();
 
@@ -85,13 +82,13 @@ void AccelerationStructureManager::ResetBuildResources()
 //-----------------------------------------------------------------------------
 //      モデルを追加します.
 //-----------------------------------------------------------------------------
-void AccelerationStructureManager::AddModel(const ModelHolder& model)
+void RayTracingContext::AddModel(const ModelHolder& model)
 { m_Models.push_back(model); }
 
 //-----------------------------------------------------------------------------
 //      高速化機構をビルドします.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
+bool RayTracingContext::Build(ID3D12GraphicsCommandList4* pCmd)
 {
     if (pCmd == nullptr || m_Models.empty())
     {
@@ -101,8 +98,9 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
 
     ResetBuildResources();
 
-    std::vector<D3D12_RAYTRACING_INSTANCE_DESC>    instances;
-    std::vector<AccelerationStructureInstanceData> instanceData;
+    std::vector<D3D12_RAYTRACING_INSTANCE_DESC> instances;
+    std::vector<RayTracingInstanceData>         instanceData;
+
     bool isSuccess = false;
     do
     {
@@ -132,9 +130,9 @@ bool AccelerationStructureManager::Build(ID3D12GraphicsCommandList4* pCmd)
 //-----------------------------------------------------------------------------
 //      各メッシュのバインドレスSRVを生成します.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::CreateMeshSRVs()
+bool RayTracingContext::CreateMeshSRVs()
 {
-    auto pDevice = GetD3D12Device();
+    auto pDevice         = GetD3D12Device();
     auto pDescriptorHeap = GetResourceDescriptorHeap();
     if (pDevice == nullptr || pDescriptorHeap == nullptr)
     {
@@ -249,18 +247,18 @@ bool AccelerationStructureManager::CreateMeshSRVs()
 //-----------------------------------------------------------------------------
 //      マテリアルを読み込み，GPUテーブルを生成します.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::CreateMaterialTable()
+bool RayTracingContext::CreateMaterialTable()
 {
     std::vector<BasicMaterialData> materialData;
     m_ModelMaterialOffsets.reserve(m_Models.size());
 
-    auto& textureManager = TextureManager::Instance();
+    auto& textureMgr = TextureManager::Instance();
 
     // 未設定テクスチャの参照先として，TextureManagerの既定テクスチャを取得します.
-    auto defaultBaseColor   = textureManager.GetOrCreate("default.BaseColor");
-    auto defaultNormal      = textureManager.GetOrCreate("default.Normal");
-    auto defaultOrm         = textureManager.GetOrCreate("default.Orm");
-    auto defaultEmissive    = textureManager.GetOrCreate("default.TransparentBlack");
+    auto defaultBaseColor   = textureMgr.GetOrCreate("default.BaseColor");
+    auto defaultNormal      = textureMgr.GetOrCreate("default.Normal");
+    auto defaultOrm         = textureMgr.GetOrCreate("default.Orm");
+    auto defaultEmissive    = textureMgr.GetOrCreate("default.TransparentBlack");
     assert(defaultBaseColor.IsValid());
     assert(defaultNormal   .IsValid());
     assert(defaultOrm      .IsValid());
@@ -291,7 +289,7 @@ bool AccelerationStructureManager::CreateMaterialTable()
 
     for(size_t modelIndex=0; modelIndex<m_Models.size(); ++modelIndex)
     {
-        const auto* pModel = m_Models[modelIndex].GetResource();
+        const auto pModel = m_Models[modelIndex].GetResource();
         if (pModel == nullptr)
         {
             ELOGA("Error : Model[%zu] is invalid.", modelIndex);
@@ -330,7 +328,7 @@ bool AccelerationStructureManager::CreateMaterialTable()
 
             m_Materials.emplace_back();
             m_Materials.back().Swap(materialHolder);
-            const auto* pMaterial = m_Materials.back().GetResource();
+            const auto pMaterial = m_Materials.back().GetResource();
             if (pMaterial == nullptr
              || pMaterial->GetParams() == nullptr
              || pMaterial->GetParamsSize() < sizeof(ResMaterialBasicParam))
@@ -392,11 +390,11 @@ bool AccelerationStructureManager::CreateMaterialTable()
 //-----------------------------------------------------------------------------
 //      BLASとTLASインスタンス情報を生成します.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::BuildBLAS
+bool RayTracingContext::BuildBLAS
 (
     ID3D12GraphicsCommandList4*                     pCmd,
     std::vector<D3D12_RAYTRACING_INSTANCE_DESC>&    instances,
-    std::vector<AccelerationStructureInstanceData>& instanceData
+    std::vector<RayTracingInstanceData>&            instanceData
 )
 {
     for(size_t i=0; i<m_Models.size(); ++i)
@@ -472,7 +470,7 @@ bool AccelerationStructureManager::BuildBLAS
                     const auto& descriptor = m_MeshSRVs[m_ModelMeshOffsets[i] + meshIndex];
 
                     // 法線は必須バッファとして検証し，テクスチャ座標が無い場合のみUINT32_MAXを番兵値にします.
-                    AccelerationStructureInstanceData data = {};
+                    RayTracingInstanceData data = {};
                     data.PositionBuffer = descriptor.GetIndex();
 
                     const auto pNormalBuffer = mesh.GetNormals().GetResource();
@@ -531,14 +529,13 @@ bool AccelerationStructureManager::BuildBLAS
 //-----------------------------------------------------------------------------
 //      インスタンステーブルを生成します.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::CreateInstanceTable
-(
-    const std::vector<AccelerationStructureInstanceData>& instanceData
+bool RayTracingContext::CreateInstanceTable(
+    const std::vector<RayTracingInstanceData>& instanceData
 )
 {
     if (!m_InstanceTables.Init(
         instanceData.size(),
-        sizeof(AccelerationStructureInstanceData),
+        sizeof(RayTracingInstanceData),
         D3D12_RESOURCE_STATE_GENERIC_READ,
         BUFFER_OPTION_SRV))
     {
@@ -546,13 +543,13 @@ bool AccelerationStructureManager::CreateInstanceTable
         return false;
     }
 
-    auto pInstanceData = m_InstanceTables.MapAs<AccelerationStructureInstanceData>();
+    auto pInstanceData = m_InstanceTables.MapAs<RayTracingInstanceData>();
     if (pInstanceData == nullptr)
     {
         ELOGA("Error : Instance data buffer mapping failed.");
         return false;
     }
-    std::memcpy(pInstanceData, instanceData.data(), sizeof(AccelerationStructureInstanceData) * instanceData.size());
+    std::memcpy(pInstanceData, instanceData.data(), sizeof(RayTracingInstanceData) * instanceData.size());
     m_InstanceTables.Unmap();
     return true;
 }
@@ -560,7 +557,7 @@ bool AccelerationStructureManager::CreateInstanceTable
 //-----------------------------------------------------------------------------
 //      TLASを生成します.
 //-----------------------------------------------------------------------------
-bool AccelerationStructureManager::BuildTLAS(
+bool RayTracingContext::BuildTLAS(
     ID3D12GraphicsCommandList4*                         pCmd,
     const std::vector<D3D12_RAYTRACING_INSTANCE_DESC>&  instances
 )
@@ -573,7 +570,7 @@ bool AccelerationStructureManager::BuildTLAS(
         return false;
     }
 
-    auto* pTlasInstanceData = uploadBuffer.Map();
+    auto pTlasInstanceData = uploadBuffer.Map();
     if (pTlasInstanceData == nullptr)
     {
         ELOGA("Error : TLAS instance buffer mapping failed.");
@@ -601,31 +598,31 @@ bool AccelerationStructureManager::BuildTLAS(
 //-----------------------------------------------------------------------------
 //     モデルを取得します. 
 //-----------------------------------------------------------------------------
-const std::vector<ModelHolder>& AccelerationStructureManager::GetModels() const
+const std::vector<ModelHolder>& RayTracingContext::GetModels() const
 { return m_Models; }
 
 //-----------------------------------------------------------------------------
 //      Bottom Level Acceleration Structure を取得します.
 //-----------------------------------------------------------------------------
-const std::vector<AccelerationStructure>& AccelerationStructureManager::GetBLAS() const
+const std::vector<AccelerationStructure>& RayTracingContext::GetBLAS() const
 { return m_BLAS; }
 
 //-----------------------------------------------------------------------------
 //      Top Level Acceleration Structure を取得します.
 //-----------------------------------------------------------------------------
-const AccelerationStructure& AccelerationStructureManager::GetTLAS() const
+const AccelerationStructure& RayTracingContext::GetTLAS() const
 { return m_TLAS; }
 
 //-----------------------------------------------------------------------------
 //      インスタンステーブルを取得します
 //-----------------------------------------------------------------------------
-const StructuredBuffer& AccelerationStructureManager::GetInstanceTables() const
+const StructuredBuffer& RayTracingContext::GetInstanceTables() const
 { return m_InstanceTables; }
 
 //-----------------------------------------------------------------------------
 //      マテリアルテーブルを取得します.
 //-----------------------------------------------------------------------------
-const StructuredBuffer& AccelerationStructureManager::GetMaterialTables() const
+const StructuredBuffer& RayTracingContext::GetMaterialTables() const
 { return m_MaterialTables; }
 
 } // namespace asdx

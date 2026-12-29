@@ -348,7 +348,7 @@
     <ClCompile Include="..\src\fw\asdxFrameCapture.cpp">
       <Filter>ソース ファイル\fw</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\gfx\asdxAccelerationStructureManager.cpp">
+    <ClCompile Include="..\src\gfx\asdxRayTracingContext.cpp">
       <Filter>ソース ファイル\gfx</Filter>
     </ClCompile>
   </ItemGroup>
@@ -728,7 +728,7 @@
     <ClInclude Include="..\include\fnd\asdxHlslMath.h">
       <Filter>ヘッダー ファイル\fnd</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\gfx\asdxAccelerationStructureManager.h">
+    <ClInclude Include="..\include\gfx\asdxRayTracingContext.h">
       <Filter>ヘッダー ファイル\gfx</Filter>
     </ClInclude>
   </ItemGroup>

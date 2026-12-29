@@ -1,6 +1,6 @@
 ﻿//-----------------------------------------------------------------------------
-// File : asdxAccelerationStructureManager.h
-// Desc : Ray Tracing Acceleration Structure Manager.
+// File : asdxRayTracingContext.h
+// Desc : Ray Tracing Context
 // Copyright(c) Project Asura. All right reserved.
 //-----------------------------------------------------------------------------
 #pragma once
@@ -16,13 +16,16 @@
 
 namespace asdx {
 
+//-----------------------------------------------------------------------------
+// Type Alias
+//-----------------------------------------------------------------------------
 using BindlessIndex = uint32_t;
 
 ///////////////////////////////////////////////////////////////////////////////
 // AccelerationStructureInstanceData
 // TLASのInstanceIDを先頭として，BLASのジオメトリ順に参照するデータです.
 ///////////////////////////////////////////////////////////////////////////////
-struct AccelerationStructureInstanceData
+struct RayTracingInstanceData
 {
     BindlessIndex   PositionBuffer;         //!< 位置座標バッファ.
     BindlessIndex   NormalBuffer;           //!< 法線バッファ.
@@ -49,20 +52,20 @@ struct BasicMaterialData
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-// AccelerationStructureManager
+// RayTracingContext class
 ///////////////////////////////////////////////////////////////////////////////
-class AccelerationStructureManager
+class RayTracingContext
 {
 public:
     //-------------------------------------------------------------------------
     //! @brief      コンストラクタです.
     //-------------------------------------------------------------------------
-    AccelerationStructureManager() = default;
+    RayTracingContext() = default;
 
     //-------------------------------------------------------------------------
     //! @brief      デストラクタです.
     //-------------------------------------------------------------------------
-    ~AccelerationStructureManager();
+    ~RayTracingContext();
 
     //-------------------------------------------------------------------------
     //! @brief      解放処理を行います.
@@ -143,13 +146,13 @@ private:
     bool BuildBLAS(
         ID3D12GraphicsCommandList4* pCmd,
         std::vector<D3D12_RAYTRACING_INSTANCE_DESC>& instances,
-        std::vector<AccelerationStructureInstanceData>& instanceData);
+        std::vector<RayTracingInstanceData>& instanceData);
 
     //-------------------------------------------------------------------------
     //! @brief      インタンステーブルを生成します.
     //-------------------------------------------------------------------------
     bool CreateInstanceTable(
-        const std::vector<AccelerationStructureInstanceData>& instanceData);
+        const std::vector<RayTracingInstanceData>& instanceData);
 
     //-------------------------------------------------------------------------
     //! @brief      TLASを構築します.

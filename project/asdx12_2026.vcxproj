@@ -246,7 +246,7 @@
     <ClCompile Include="..\src\gfx\asdxPipelineState.cpp" />
     <ClCompile Include="..\src\gfx\asdxPresetState.cpp" />
     <ClCompile Include="..\src\gfx\asdxRadialBlur.cpp" />
-    <ClCompile Include="..\src\gfx\asdxAccelerationStructureManager.cpp" />
+    <ClCompile Include="..\src\gfx\asdxRayTracingContext.cpp" />
     <ClCompile Include="..\src\gfx\asdxSampler.cpp" />
     <ClCompile Include="..\src\gfx\asdxScreenCapture.cpp" />
     <ClCompile Include="..\src\gfx\asdxShaderCompiler.cpp" />
@@ -371,7 +371,7 @@
     <ClInclude Include="..\include\gfx\asdxPipelineState.h" />
     <ClInclude Include="..\include\gfx\asdxPresetState.h" />
     <ClInclude Include="..\include\gfx\asdxRadialBlur.h" />
-    <ClInclude Include="..\include\gfx\asdxAccelerationStructureManager.h" />
+    <ClInclude Include="..\include\gfx\asdxRayTracingContext.h" />
     <ClInclude Include="..\include\gfx\asdxSampler.h" />
     <ClInclude Include="..\include\gfx\asdxScopedMarker.h" />
     <ClInclude Include="..\include\gfx\asdxShape.h" />
