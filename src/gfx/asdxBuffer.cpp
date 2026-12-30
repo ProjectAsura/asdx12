@@ -129,6 +129,15 @@ VertexBuffer::VertexBuffer()
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+VertexBuffer::VertexBuffer(const VertexBuffer& value)
+: m_Resource    (value.m_Resource)
+, m_HolderAlloc (value.m_HolderAlloc)
+, m_Stride      (value.m_Stride)
+{ /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
 //      デストラクタです.
 //-----------------------------------------------------------------------------
 VertexBuffer::~VertexBuffer()
@@ -307,6 +316,16 @@ void VertexBuffer::SetName(LPCWSTR tag)
     { m_Resource->SetName(tag); }
 }
 
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+VertexBuffer& VertexBuffer::operator = (const VertexBuffer& value)
+{
+    m_Resource      = value.m_Resource;
+    m_HolderAlloc   = value.m_HolderAlloc;
+    m_Stride        = value.m_Stride;
+    return *this;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // IndexBuffer class
@@ -316,6 +335,15 @@ void VertexBuffer::SetName(LPCWSTR tag)
 //      コンストラクタです.
 //-----------------------------------------------------------------------------
 IndexBuffer::IndexBuffer()
+{ /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+IndexBuffer::IndexBuffer(const IndexBuffer& value)
+: m_Resource        (value.m_Resource)
+, m_HolderAlloc     (value.m_HolderAlloc)
+, m_IsShortFormat   (value.m_IsShortFormat)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -496,6 +524,17 @@ void IndexBuffer::SetName(LPCWSTR tag)
     { m_Resource->SetName(tag); }
 }
 
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+IndexBuffer& IndexBuffer::operator=(const IndexBuffer& value)
+{
+    m_Resource      = value.m_Resource;
+    m_HolderAlloc   = value.m_HolderAlloc;
+    m_IsShortFormat = value.m_IsShortFormat;
+    return *this;
+}
+
 
 ///////////////////////////////////////////////////////////////////////////////
 // ConstantBuffer class
@@ -505,6 +544,14 @@ void IndexBuffer::SetName(LPCWSTR tag)
 //      コンストラクタです.
 //-----------------------------------------------------------------------------
 ConstantBuffer::ConstantBuffer()
+{ /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+ConstantBuffer::ConstantBuffer(const ConstantBuffer& value)
+: m_Resource    (value.m_Resource)
+, m_HolderAlloc (value.m_HolderAlloc)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -684,6 +731,17 @@ void ConstantBuffer::SetName(LPCWSTR tag)
     { m_Resource->SetName(tag); }
 }
 
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+ConstantBuffer& ConstantBuffer::operator = (const ConstantBuffer& value)
+{
+    m_Resource      = value.m_Resource;
+    m_HolderAlloc   = value.m_HolderAlloc;
+    return *this;
+}
+
+
 ////////////////////////////////////////////////////////////////////////////////
 // DoubledConstantBuffer
 ////////////////////////////////////////////////////////////////////////////////
@@ -693,6 +751,16 @@ void ConstantBuffer::SetName(LPCWSTR tag)
 //-----------------------------------------------------------------------------
 DoubledConstantBuffer::DoubledConstantBuffer()
 { /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+DoubledConstantBuffer::DoubledConstantBuffer(const DoubledConstantBuffer& value)
+{
+    m_Buffer[0] = value.m_Buffer[0];
+    m_Buffer[1] = value.m_Buffer[1];
+    m_Index     = value.m_Index;
+}
 
 //-----------------------------------------------------------------------------
 //      デストラクタです.
@@ -802,6 +870,17 @@ void DoubledConstantBuffer::SetName(LPCWSTR tag)
 {
     for(auto i=0; i<2; ++i)
     { m_Buffer[i].SetName(tag); }
+}
+
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+DoubledConstantBuffer& DoubledConstantBuffer::operator = (const DoubledConstantBuffer& value)
+{
+    m_Buffer[0] = value.m_Buffer[0];
+    m_Buffer[1] = value.m_Buffer[1];
+    m_Index     = value.m_Index;
+    return *this;
 }
 
 
@@ -1554,6 +1633,14 @@ ScratchBuffer::ScratchBuffer()
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+ScratchBuffer::ScratchBuffer(const ScratchBuffer& value)
+: m_Resource    (value.m_Resource)
+, m_HolderAlloc (value.m_HolderAlloc)
+{ /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
 //      デストラクタです.
 //-----------------------------------------------------------------------------
 ScratchBuffer::~ScratchBuffer()
@@ -1672,6 +1759,17 @@ void ScratchBuffer::SetName(LPCWSTR tag)
     { m_Resource->SetName(tag); }
 }
 
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+ScratchBuffer& ScratchBuffer::operator = (const ScratchBuffer& value)
+{
+    m_Resource    = value.m_Resource;
+    m_HolderAlloc = value.m_HolderAlloc;
+    return *this;
+}
+
+
 ///////////////////////////////////////////////////////////////////////////////
 // AccelerationStructure class
 ///////////////////////////////////////////////////////////////////////////////
@@ -1680,6 +1778,14 @@ void ScratchBuffer::SetName(LPCWSTR tag)
 //      コンストラクタです.
 //-----------------------------------------------------------------------------
 AccelerationStructure::AccelerationStructure()
+{ /* DO_NOTHING */ }
+
+//-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+AccelerationStructure::AccelerationStructure(const AccelerationStructure& value)
+: m_Resource    (value.m_Resource)
+, m_HolderAlloc (value.m_HolderAlloc)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -1797,28 +1903,6 @@ bool AccelerationStructure::Init
         pCmd->ResourceBarrier(1, &barrier);
     }
 
-    if (!!(options & BUFFER_OPTION_SRV))
-    {
-        auto handleSRV = GetResourceDescriptorHeap()->Alloc(1);
-        if (!handleSRV.IsValid())
-        {
-            ELOGA("Error : DescriptorHeap::Alloc() Failed.");
-            return false;
-        }
-
-        D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
-        viewDesc.Format                                     = DXGI_FORMAT_UNKNOWN;
-        viewDesc.ViewDimension                              = D3D12_SRV_DIMENSION_RAYTRACING_ACCELERATION_STRUCTURE;
-        viewDesc.Shader4ComponentMapping                    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-        viewDesc.RaytracingAccelerationStructure.Location   = m_Resource->GetGPUVirtualAddress();
-
-        DescriptorHolder holder(DescriptorHolder::HEAP_RES, handleSRV);
-        m_HolderSRV.Swap(holder);
-
-        // バリデーションエラーメッセージによると RaytracingAccelarationStructure.Location からリソースは取得するから第1引数は nullptr でいいとのこと.
-        pDevice->CreateShaderResourceView(nullptr, &viewDesc, m_HolderSRV.GetHandleCPU());
-    }
-
     // スクラッチバッファを遅延解放.
     scratchBuffer.Term();
 
@@ -1840,7 +1924,6 @@ void AccelerationStructure::Term()
         auto allocation = m_HolderAlloc.Detach();
         Dispose(allocation);
     }
-    m_HolderSRV.Reset();
 }
 
 //-----------------------------------------------------------------------------
@@ -1853,25 +1936,6 @@ D3D12_GPU_VIRTUAL_ADDRESS AccelerationStructure::GetGpuAddress() const
     { result = m_Resource->GetGPUVirtualAddress(); }
     return result;
 }
-
-//-----------------------------------------------------------------------------
-//      SRV用CPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_CPU_DESCRIPTOR_HANDLE AccelerationStructure::GetCpuHandleSRV() const
-{ return m_HolderSRV.GetHandleCPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用GPUディスクリプタハンドルを取得します.
-//-----------------------------------------------------------------------------
-D3D12_GPU_DESCRIPTOR_HANDLE AccelerationStructure::GetGpuHandleSRV() const
-{ return m_HolderSRV.GetHandleGPU(); }
-
-//-----------------------------------------------------------------------------
-//      SRV用バインドレスインデックスを取得します.
-//-----------------------------------------------------------------------------
-uint32_t AccelerationStructure::GetBindlessIndexSRV() const
-{ return m_HolderSRV.GetIndex(); }
-
 //-----------------------------------------------------------------------------
 //      リソースを取得します.
 //-----------------------------------------------------------------------------
@@ -1885,6 +1949,46 @@ void AccelerationStructure::SetName(LPCWSTR tag)
 {
     if (m_Resource)
     { m_Resource->SetName(tag); }
+}
+
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+AccelerationStructure& AccelerationStructure::operator = (const AccelerationStructure& value)
+{
+    m_Resource    = value.m_Resource;
+    m_HolderAlloc = value.m_HolderAlloc;
+    return *this;
+}
+
+//------------------------------------------------------------------------------
+//      TLAS用SRVを生成します.
+//------------------------------------------------------------------------------
+bool CreateTlasSRV(D3D12_GPU_VIRTUAL_ADDRESS gpuAddress, DescriptorHolder& holder)
+{
+    auto pDevice = GetD3D12Device();
+    assert(pDevice != nullptr);
+
+    auto handleSRV = GetResourceDescriptorHeap()->Alloc(1);
+    if (!handleSRV.IsValid())
+    {
+        ELOGA("Error : DescriptorHeap::Alloc() Failed.");
+        return false;
+    }
+
+    D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
+    viewDesc.Format                                     = DXGI_FORMAT_UNKNOWN;
+    viewDesc.ViewDimension                              = D3D12_SRV_DIMENSION_RAYTRACING_ACCELERATION_STRUCTURE;
+    viewDesc.Shader4ComponentMapping                    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    viewDesc.RaytracingAccelerationStructure.Location   = gpuAddress;
+
+    DescriptorHolder tempHolder(DescriptorHolder::HEAP_RES, handleSRV);
+    holder.Swap(tempHolder);
+
+    // バリデーションエラーメッセージによると RaytracingAccelarationStructure.Location からリソースは取得するから第1引数は nullptr でいいとのこと.
+    pDevice->CreateShaderResourceView(nullptr, &viewDesc, holder.GetHandleCPU());
+
+    return true;
 }
 
 } // namespace asdx
