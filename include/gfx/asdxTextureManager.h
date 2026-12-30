@@ -14,6 +14,8 @@
 #include <fnd/asdxRef.h>
 #include <fnd/asdxSpinLock.h>
 #include <fnd/asdxResHolder.h>
+#include <gfx/asdxTexture.h>
+#include <res/asdxResTexture.h>
 
 
 namespace asdx {
@@ -21,9 +23,7 @@ namespace asdx {
 //-----------------------------------------------------------------------------
 // Forward Declarations.
 //-----------------------------------------------------------------------------
-class  Texture;
-struct ResTexture;
-class  TextureManager;
+class TextureManager;
 
 //-----------------------------------------------------------------------------
 // Type Alias.

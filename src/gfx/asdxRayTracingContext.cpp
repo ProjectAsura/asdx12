@@ -369,7 +369,7 @@ bool RayTracingContext::CreateMaterialTable()
     if (!m_MaterialTables.Init(
         materialData.size(),
         sizeof(BasicMaterialData),
-        D3D12_RESOURCE_STATE_GENERIC_READ,
+        D3D12_RESOURCE_STATE_COMMON,
         BUFFER_OPTION_SRV))
     {
         ELOGA("Error : Material table initialization failed.");

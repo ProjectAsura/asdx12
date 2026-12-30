@@ -39,6 +39,28 @@ public:
     ResHolder() = default;
 
     //-------------------------------------------------------------------------
+    //! @brief      コピーコンストラクタです.
+    //-------------------------------------------------------------------------
+    ResHolder(const ResHolder& holder)
+    : m_pRes(holder.m_pRes)
+    , m_Hash(holder.m_Hash)
+    {
+        if (m_pRes != nullptr)
+            m_pRes->AddRef();
+    }
+
+    //-------------------------------------------------------------------------
+    //! @brief      ムーブコンストラクタです.
+    //-------------------------------------------------------------------------
+    ResHolder(ResHolder&& holder)
+    : m_pRes(nullptr)
+    , m_Hash(0)
+    {
+        if (this != reinterpret_cast<ResHolder*>(&reinterpret_cast<uint8_t&>(holder)))
+            Swap(holder);
+    }
+
+    //-------------------------------------------------------------------------
     //! @brief      デストラクタです.
     //-------------------------------------------------------------------------
     ~ResHolder()
@@ -83,7 +105,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator == (const ResHolder& value) const
     {
-        return (m_pRes == value.m_pResource)
+        return (m_pRes == value.m_pRes)
             && (m_Hash == value.m_Hash);
     }
 
@@ -95,7 +117,7 @@ public:
     //-------------------------------------------------------------------------
     bool operator != (const ResHolder& value) const
     {
-        return (m_pRes != value.m_pResource)
+        return (m_pRes != value.m_pRes)
             || (m_Hash != value.m_Hash);
     }
 
@@ -119,6 +141,15 @@ public:
     ResHolder& operator = (const ResHolder& value)
     {
         ResHolder(value.m_pRes, value.m_Hash).Swap(*this);
+        return *this;
+    }
+
+    //-------------------------------------------------------------------------
+    //! @brief      ムーブ代入演算子です.
+    //-------------------------------------------------------------------------
+    ResHolder& operator = (ResHolder&& value)
+    {
+        ResHolder(static_cast<ResHolder&&>(value)).Swap(*this);
         return *this;
     }
 
