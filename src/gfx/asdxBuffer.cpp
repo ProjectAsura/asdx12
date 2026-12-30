@@ -1800,8 +1800,7 @@ AccelerationStructure::~AccelerationStructure()
 bool AccelerationStructure::Init
 (
     ID3D12GraphicsCommandList4*                                 pCmd,
-    const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* pInputs,
-    uint8_t                                                     options
+    const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* pInputs
 )
 {
     auto pDevice = GetD3D12Device();

@@ -1089,8 +1089,7 @@ public:
     //-------------------------------------------------------------------------
     bool Init(
         ID3D12GraphicsCommandList4* pCmd,
-        const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* pInputs,
-        uint8_t option);
+        const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* pInputs);
 
     //-------------------------------------------------------------------------
     //! @brief      終了処理を行います.

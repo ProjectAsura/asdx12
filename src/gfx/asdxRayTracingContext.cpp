@@ -53,12 +53,14 @@ void RayTracingContext::Reset()
 //-----------------------------------------------------------------------------
 void RayTracingContext::ResetBuildResources()
 {
-    m_TLAS.Term();
+    m_Tlas.Term();
 
-    for(size_t i=0; i<m_BLAS.size(); ++i)
-    { m_BLAS[i].Term(); }
-    m_BLAS.clear();
-    m_BLAS.shrink_to_fit();
+    m_TlasSRV.Reset();
+
+    for(size_t i=0; i<m_Blas.size(); ++i)
+    { m_Blas[i].Term(); }
+    m_Blas.clear();
+    m_Blas.shrink_to_fit();
 
     for(size_t i=0; i<m_MeshSRVs.size(); ++i)
     { m_MeshSRVs[i].Reset(); }
@@ -426,15 +428,15 @@ bool RayTracingContext::BuildBLAS
                 batchGeometryDescs.push_back(geometryDescs[meshIndex]);
             }
 
-            m_BLAS.emplace_back();
+            m_Blas.emplace_back();
             D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS blasInputs = {};
             blasInputs.Type           = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL;
             blasInputs.Flags          = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE;
             blasInputs.NumDescs       = UINT(batchGeometryDescs.size());
             blasInputs.pGeometryDescs = batchGeometryDescs.data();
 
-            const auto blasIndex = m_BLAS.size() - 1;
-            if (!m_BLAS[blasIndex].Init(pCmd, &blasInputs, BUFFER_OPTION_NONE))
+            const auto blasIndex = m_Blas.size() - 1;
+            if (!m_Blas[blasIndex].Init(pCmd, &blasInputs))
             {
                 ELOGA("Error : BLAS[%zu] Init Failed.", blasIndex);
                 return false;
@@ -460,7 +462,7 @@ bool RayTracingContext::BuildBLAS
                 instanceDesc.InstanceMask                        = 0xFF;
                 instanceDesc.InstanceContributionToHitGroupIndex = 0;
                 instanceDesc.Flags                               = D3D12_RAYTRACING_INSTANCE_FLAG_NONE;
-                instanceDesc.AccelerationStructure               = m_BLAS[blasIndex].GetGpuAddress();
+                instanceDesc.AccelerationStructure               = m_Blas[blasIndex].GetGpuAddress();
                 instances.push_back(instanceDesc);
 
                 for(size_t meshSlot=0; meshSlot<batch.Meshes.size(); ++meshSlot)
@@ -586,9 +588,15 @@ bool RayTracingContext::BuildTLAS(
     tlasInputs.DescsLayout   = D3D12_ELEMENTS_LAYOUT_ARRAY;
     tlasInputs.InstanceDescs = uploadBuffer.GetGpuAddress();
 
-    if (!m_TLAS.Init(pCmd, &tlasInputs, BUFFER_OPTION_SRV))
+    if (!m_Tlas.Init(pCmd, &tlasInputs))
     {
         ELOGA("Error : TLAS Init Failed.");
+        return false;
+    }
+
+    if (!asdx::CreateTlasSRV(m_Tlas.GetGpuAddress(), m_TlasSRV))
+    {
+        ELOGA("Error : TLAS SRV Init Failed.");
         return false;
     }
 
@@ -602,16 +610,22 @@ const std::vector<ModelHolder>& RayTracingContext::GetModels() const
 { return m_Models; }
 
 //-----------------------------------------------------------------------------
-//      Bottom Level Acceleration Structure を取得します.
+//      BLAS を取得します.
 //-----------------------------------------------------------------------------
-const std::vector<AccelerationStructure>& RayTracingContext::GetBLAS() const
-{ return m_BLAS; }
+const std::vector<AccelerationStructure>& RayTracingContext::GetBlas() const
+{ return m_Blas; }
 
 //-----------------------------------------------------------------------------
-//      Top Level Acceleration Structure を取得します.
+//      TLAS を取得します.
 //-----------------------------------------------------------------------------
-const AccelerationStructure& RayTracingContext::GetTLAS() const
-{ return m_TLAS; }
+const AccelerationStructure& RayTracingContext::GetTlas() const
+{ return m_Tlas; }
+
+//-----------------------------------------------------------------------------
+//      TLAS用SRVを取得します.
+//-----------------------------------------------------------------------------
+const DescriptorHolder& RayTracingContext::GetTlasSRV() const
+{ return m_TlasSRV; }
 
 //-----------------------------------------------------------------------------
 //      インスタンステーブルを取得します

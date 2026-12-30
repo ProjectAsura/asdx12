@@ -88,14 +88,19 @@ public:
     const std::vector<ModelHolder>& GetModels() const;
 
     //-------------------------------------------------------------------------
-    //! @brief      Bottom Level Accelaration Structure を取得します.
+    //! @brief      BLAS を取得します.
     //-------------------------------------------------------------------------
-    const std::vector<AccelerationStructure>& GetBLAS() const;
+    const std::vector<AccelerationStructure>& GetBlas() const;
 
     //-------------------------------------------------------------------------
-    //! @brief      Top Level Acceleration Structure を取得します.
+    //! @brief      TLAS を取得します.
     //-------------------------------------------------------------------------
-    const AccelerationStructure& GetTLAS() const;
+    const AccelerationStructure& GetTlas() const;
+
+    //-------------------------------------------------------------------------
+    //! @brief      TLAS用 SRVを取得します.
+    //-------------------------------------------------------------------------
+    const DescriptorHolder& GetTlasSRV() const;
 
     //-------------------------------------------------------------------------
     //! @brief      インスタンステーブルを取得します.
@@ -111,8 +116,8 @@ private:
     //=========================================================================
     // private variabbles.
     //=========================================================================
-    AccelerationStructure                 m_TLAS;
-    std::vector<AccelerationStructure>    m_BLAS;
+    AccelerationStructure                 m_Tlas;
+    std::vector<AccelerationStructure>    m_Blas;
     std::vector<ModelHolder>              m_Models;
     std::vector<MaterialHolder>           m_Materials;
     StructuredBuffer                      m_InstanceTables;
@@ -120,6 +125,7 @@ private:
     std::vector<DescriptorHolder>         m_MeshSRVs;
     std::vector<size_t>                   m_ModelMeshOffsets;
     std::vector<size_t>                   m_ModelMaterialOffsets;
+    DescriptorHolder                      m_TlasSRV;
 
     //=========================================================================
     // private methods.
