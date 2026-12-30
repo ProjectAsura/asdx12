@@ -536,7 +536,7 @@ bool RayTracingContext::CreateInstanceTable(
     if (!m_InstanceTables.Init(
         instanceData.size(),
         sizeof(RayTracingInstanceData),
-        D3D12_RESOURCE_STATE_GENERIC_READ,
+        D3D12_RESOURCE_STATE_COMMON,
         BUFFER_OPTION_SRV))
     {
         ELOGA("Error : Instance data buffer initialization failed.");
@@ -564,7 +564,7 @@ bool RayTracingContext::BuildTLAS(
 {
     ByteAddressBuffer uploadBuffer;
     const auto instanceBufferSize = sizeof(D3D12_RAYTRACING_INSTANCE_DESC) * instances.size();
-    if (!uploadBuffer.Init(instanceBufferSize, D3D12_RESOURCE_STATE_GENERIC_READ, BUFFER_OPTION_NONE))
+    if (!uploadBuffer.Init(instanceBufferSize, D3D12_RESOURCE_STATE_COMMON, BUFFER_OPTION_NONE))
     {
         ELOGA("Error : TLAS instance buffer initialization failed.");
         return false;
