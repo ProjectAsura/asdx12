@@ -222,10 +222,17 @@ bool VertexBuffer::Init(uint64_t size, uint32_t stride)
 //-----------------------------------------------------------------------------
 void VertexBuffer::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
     m_Stride = 0;
-    m_HolderAlloc.Reset();
 }
 
 //-----------------------------------------------------------------------------
@@ -405,9 +412,16 @@ bool IndexBuffer::Init(uint64_t size, bool is16BitFormat)
 //-----------------------------------------------------------------------------
 void IndexBuffer::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
-    m_HolderAlloc.Reset();
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -591,9 +605,16 @@ bool ConstantBuffer::Init(uint64_t size)
 //-----------------------------------------------------------------------------
 void ConstantBuffer::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
-    m_HolderAlloc.Reset();
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -954,9 +975,16 @@ bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, uint8_t
 //-----------------------------------------------------------------------------
 void ByteAddressBuffer::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
-    m_HolderAlloc.Reset();
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
 
     m_HolderSRV.Reset();
     m_HolderUAV.Reset();
@@ -1395,9 +1423,16 @@ bool StructuredBuffer::Init
 //-----------------------------------------------------------------------------
 void StructuredBuffer::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
-    m_HolderAlloc.Reset();
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
 
     m_HolderSRV.Reset();
     m_HolderUAV.Reset();
@@ -1599,9 +1634,16 @@ bool ScratchBuffer::Init(size_t size)
 //-----------------------------------------------------------------------------
 void ScratchBuffer::Term()
 {
-    m_HolderAlloc.Reset();
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -1788,10 +1830,16 @@ bool AccelerationStructure::Init
 //-----------------------------------------------------------------------------
 void AccelerationStructure::Term()
 {
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
-
-    m_HolderAlloc.Reset();
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_HolderAlloc.Detach();
+        Dispose(allocation);
+    }
     m_HolderSRV.Reset();
 }
 

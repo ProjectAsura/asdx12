@@ -17,10 +17,10 @@ namespace asdx {
 #define __ASDX_WIDE( _string )      L ## _string
 #endif//__ASDX_WIDE
 
-
 #ifndef ASDX_WIDE
 #define ASDX_WIDE( _string )        __ASDX_WIDE( _string )
 #endif//ASDX_WIDE
+
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // LOG_LEVEL enum

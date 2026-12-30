@@ -16,6 +16,7 @@
 
 namespace D3D12MA {
 class Allocator;
+class Allocation;
 } // namespace D3D12MA
 
 namespace asdx {
@@ -90,6 +91,11 @@ void FrameSync();
 //! @brief      オブジェクトを破棄します.
 //-----------------------------------------------------------------------------
 void DisposeObject(ID3D12Object*& pResource);
+
+//-----------------------------------------------------------------------------
+//! @brief      アロケーションデータを破棄します.
+//-----------------------------------------------------------------------------
+void DisposeAllocation(D3D12MA::Allocation*& pAllocation);
 
 //-----------------------------------------------------------------------------
 //! @brief      ディスポーザーをクリアします.
@@ -170,6 +176,13 @@ inline void Dispose(T*& ptr)
     auto casted = reinterpret_cast<ID3D12Object*>(ptr);
     DisposeObject(casted);
 }
+
+//-----------------------------------------------------------------------------
+//! @brief      破棄処理を行います.
+//-----------------------------------------------------------------------------
+template<>
+inline void Dispose<D3D12MA::Allocation>(D3D12MA::Allocation*& ptr)
+{ DisposeAllocation(ptr); }
 
 //-----------------------------------------------------------------------------
 //! @brief      D3D12メモリアロケータを取得します.

@@ -60,6 +60,13 @@ public:
     }
 
     //-------------------------------------------------------------------------
+    //! @brief      メモリを確保します.
+    //-------------------------------------------------------------------------
+    template<typename T>
+    T* AllocAs()
+    { return reinterpret_cast<T*>(Alloc(sizeof(T), alignof(T)); }
+
+    //-------------------------------------------------------------------------
     //! @brief      new演算子を利用した確保処理を行います.
     //! 
     //! @param[in]      args        可変テンプレート引数.
@@ -69,7 +76,7 @@ public:
     T* New(Args&&... args)
     {
         assert(sizeof(T) <= (MaxSize - m_Size));
-        auto buf = Alloc(sizeof(T), alignof(T));
+        auto buf = AllocAs();
         if (buf == nullptr)
             return nullptr;
 

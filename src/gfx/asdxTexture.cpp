@@ -518,11 +518,17 @@ bool Texture::Init(const ResTexture& resource)
 //-----------------------------------------------------------------------------
 void Texture::Term()
 {
+    // リソースを遅延解放.
+    {
+        auto resource = m_Resource.Detach();
+        Dispose(resource);
+    }
+    // アロケーションデータを遅延解放.
+    {
+        auto allocation = m_Allocation.Detach();
+        Dispose(allocation);
+    }
     m_DescriptorSRV.Reset();
-    m_Allocation   .Reset();
-
-    auto resource = m_Resource.Detach();
-    Dispose(resource);
 }
 
 //-----------------------------------------------------------------------------
@@ -532,6 +538,7 @@ D3D12_RESOURCE_DESC Texture::GetDesc() const
 {
     if (!m_Resource)
         return {};
+
     return m_Resource->GetDesc();
 }
 

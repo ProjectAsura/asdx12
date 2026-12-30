@@ -297,6 +297,13 @@ public:
     void Dispose(ID3D12Object*& pResource);
 
     //-------------------------------------------------------------------------
+    //! @brief      アロケーションデータをディスポーザーに追加します.
+    //! 
+    //! @para[in]       pAllocation     破棄データ.
+    //-------------------------------------------------------------------------
+    void Dispose(D3D12MA::Allocation*& pAllocation);
+
+    //-------------------------------------------------------------------------
     //! @brief      フレーム同期を行います.
     //-------------------------------------------------------------------------
     void FrameSync();
@@ -396,8 +403,8 @@ private:
     DescriptorHeap                  m_HeapResource;             //!< リソースディスクリプタヒープ.
     DescriptorHeap                  m_HeapSampler;              //!< サンプラーヒープ.
     DescriptorHeap                  m_HeapResourceCpu;          //!< CPUリソースディスクリプタヒープ.
-    Disposer<ID3D12Object>          m_ObjectDisposer;           //!< オブジェクトディスポーザー.
-    Disposer<DescriptorPair>        m_DescriptorDisposer;       //!< ディスクリプタディスポーザー.
+    Disposer<ID3D12Object>          m_ObjectDisposer;           //!< オブジェクトディスポーザー..
+    Disposer<D3D12MA::Allocation>   m_AllocationDisposer;       //!< アロケーションディスポーザー.
     SpinLock                        m_SpinLock;                 //!< スピンロックです.
     VertexBuffer                    m_QuadVB;                   //!< フルスクリーン描画用三角形.
     RefPtr<D3D12MA::Allocator>      m_pAllocator;               //!< D3D12メモリアロケータ.
@@ -893,7 +900,7 @@ void GraphicsSystem::Term()
     m_QuadVB.Term();
 
     m_ObjectDisposer    .Clear();
-    m_DescriptorDisposer.Clear();
+    m_AllocationDisposer.Clear();
 
     m_pGraphicsQueue    .Reset();
     m_pComputeQueue     .Reset();
@@ -996,11 +1003,18 @@ void GraphicsSystem::Dispose(ID3D12Object*& pResource)
 { m_ObjectDisposer.Push(pResource); }
 
 //-----------------------------------------------------------------------------
+//      アロケーションディスポーザーに追加します.
+//-----------------------------------------------------------------------------
+void GraphicsSystem::Dispose(D3D12MA::Allocation*& pAllocation)
+{ m_AllocationDisposer.Push(pAllocation); }
+
+//-----------------------------------------------------------------------------
 //      フレーム同期を取ります.
 //-----------------------------------------------------------------------------
 void GraphicsSystem::FrameSync()
 {
-    m_ObjectDisposer.FrameSync();
+    m_ObjectDisposer    .FrameSync();
+    m_AllocationDisposer.FrameSync();
 
     m_HeapRTV     .FrameSync();
     m_HeapDSV     .FrameSync();
@@ -1015,7 +1029,8 @@ void GraphicsSystem::FrameSync()
 //-----------------------------------------------------------------------------
 void GraphicsSystem::ClearDisposer()
 {
-    m_ObjectDisposer.Clear();
+    m_ObjectDisposer    .Clear();
+    m_AllocationDisposer.Clear();
 }
 
 //-----------------------------------------------------------------------------
@@ -1084,6 +1099,12 @@ void FrameSync()
 //-----------------------------------------------------------------------------
 void DisposeObject(ID3D12Object*& pObject)
 { GraphicsSystem::Instance().Dispose(pObject); }
+
+//-----------------------------------------------------------------------------
+//      アロケーションデータを解放します.
+//-----------------------------------------------------------------------------
+void DisposeAllocation(D3D12MA::Allocation*& pAllocation)
+{ GraphicsSystem::Instance().Dispose(pAllocation); }
 
 //-----------------------------------------------------------------------------
 //      ディスポーザーをクリアします.

@@ -85,6 +85,15 @@ public:
     }
 
     //-------------------------------------------------------------------------
+    //! @brief      確保処理を行います.
+    //! 
+    //! @return     確保メモリへのポインタを返却します.
+    //-------------------------------------------------------------------------
+    template<typename T>
+    T* AllocAs()
+    { return reinterpret_cast<T*>(Alloc(sizeof(T), alignof(T)); }
+
+    //-------------------------------------------------------------------------
     //! @brief      new演算子を利用した確保処理を行います.
     //! 
     //! @param[in]      args        可変引数テンプレートです.
@@ -94,7 +103,7 @@ public:
     template<typename T, class... Args>
     T* New(Args&&... args)
     {
-        auto buf = reinterpret_cast<T*>(Alloc(sizeof(T), alignof(T)));
+        auto buf = AllocAs<T>();
         if (buf == nullptr)
             return nullptr;
 
