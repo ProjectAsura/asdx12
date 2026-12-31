@@ -71,22 +71,18 @@ bool InitResource
                             ? D3D12MA::ALLOCATION_FLAG_CAN_ALIAS
                             : D3D12MA::ALLOCATION_FLAG_NONE;
 
-        D3D12MA::Allocation* pAllocation;
-
         hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             pDesc->InitState,
             nullptr,
-            &pAllocation,
+            holder.GetAddress(),
             IID_PPV_ARGS(ppResource));
         if (FAILED(hr))
         {
             ELOGA("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        holder = asdx::AllocationHolder(pAllocation);
     }
     else if (pDesc->HeapSize > 0)
     {
@@ -232,7 +228,7 @@ bool InitAliasingResource
             return false;
         }
 
-        dstHolder = asdx::AllocationHolder(pAlloc);
+        dstHolder.Attach(pAlloc);
     }
     else
     {
@@ -273,7 +269,8 @@ BaseTarget::~BaseTarget()
     auto heap = m_pHeap.Detach();
     Dispose(heap);
 
-    m_HolderAlloc.Reset();
+    auto allocation = m_HolderAlloc.Detach();
+    Dispose(allocation);
 }
 
 //-----------------------------------------------------------------------------
@@ -682,7 +679,8 @@ bool ColorTarget::InitView()
 //-----------------------------------------------------------------------------
 void ColorTarget::Term()
 {
-    m_HolderAlloc.Reset();
+    auto allocation = m_HolderAlloc.Detach();
+    Dispose(allocation);
 
     for(size_t i=0; i<m_HolderRTV.size(); ++i)
     {
@@ -1031,7 +1029,8 @@ bool DepthTarget::InitView()
 //-----------------------------------------------------------------------------
 void DepthTarget::Term()
 {
-    m_HolderAlloc.Reset();
+    auto allocation = m_HolderAlloc.Detach();
+    Dispose(allocation);
 
     for(size_t i=0; i<m_HolderDSV.size(); ++i)
     {
@@ -1407,7 +1406,9 @@ bool ComputeTarget::InitView()
 //-----------------------------------------------------------------------------
 void ComputeTarget::Term()
 {
-    m_HolderAlloc.Reset();
+    auto allocation = m_HolderAlloc.Detach();
+    Dispose(allocation);
+
     for(size_t i=0; i<m_HolderUAV.size(); ++i)
     {
         m_HolderUAV[i].Reset();

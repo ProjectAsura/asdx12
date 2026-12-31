@@ -47,9 +47,7 @@ AllocationHolder::AllocationHolder(const AllocationHolder& value)
 
     m_Allocation = value.m_Allocation;
     if (m_Allocation != nullptr)
-    {
-        m_Allocation->AddRef();
-    }
+    { m_Allocation->AddRef(); }
 }
 
 //-----------------------------------------------------------------------------
@@ -76,7 +74,10 @@ void AllocationHolder::Reset()
 void AllocationHolder::Attach(D3D12MA::Allocation* value)
 {
     if (m_Allocation != nullptr)
-    { m_Allocation->Release(); }
+    { 
+        m_Allocation->Release();
+        m_Allocation = nullptr;
+    }
     m_Allocation = value;
 }
 
@@ -130,9 +131,7 @@ AllocationHolder& AllocationHolder::operator=(const AllocationHolder& value)
 
     m_Allocation = value.m_Allocation;
     if (m_Allocation != nullptr)
-    {
-        m_Allocation->AddRef();
-    }
+    { m_Allocation->AddRef(); }
 
     return *this;
 }

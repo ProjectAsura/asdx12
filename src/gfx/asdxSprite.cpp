@@ -202,22 +202,18 @@ bool SpriteRenderer::Init
                 D3D12MA::ALLOCATION_DESC allocDesc = {};
                 allocDesc.HeapType = heapType;
 
-                D3D12MA::Allocation* allocation = nullptr;
-
                 auto hr = allocator->CreateResource(
                     &allocDesc,
                     &desc,
                     state,
                     nullptr,
-                    &allocation,
+                    m_AllocationVB[i].GetAddress(),
                     IID_PPV_ARGS(m_VB[i].GetAddress()));
                 if (FAILED(hr))
                 {
                     ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
                     return false;
                 }
-
-                m_AllocationVB[i].Attach(allocation);
             }
             else
             {
@@ -270,22 +266,18 @@ bool SpriteRenderer::Init
             D3D12MA::ALLOCATION_DESC allocDesc = {};
             allocDesc.HeapType = heapType;
 
-            D3D12MA::Allocation* allocation = nullptr;
-
             auto hr = allocator->CreateResource(
                 &allocDesc,
                 &desc,
                 state,
                 nullptr,
-                &allocation,
+                m_AllocationIB.GetAddress(),
                 IID_PPV_ARGS(m_IB.GetAddress()));
             if (FAILED(hr))
             {
                 ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
                 return false;
             }
-
-            m_AllocationIB.Attach(allocation);
         }
         else
         {
@@ -445,11 +437,13 @@ void SpriteRenderer::Term()
         }
 
         m_VB[i].Reset();
-        m_AllocationVB[i].Reset();
+        auto allocation = m_AllocationVB[i].Detach();
+        Dispose(allocation);
         m_pVertices[i] = nullptr;
     }
     m_IB.Reset();
-    m_AllocationIB.Reset();
+    auto allocation = m_AllocationIB.Detach();
+    Dispose(allocation);
 
     m_RootSig.Reset();
     m_DefaultState.Reset();

@@ -209,22 +209,18 @@ bool Texture::Init(ID3D12GraphicsCommandList* pCmdList, const ResTexture& resour
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             initState,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_Allocation = AllocationHolder(pAllocation);
     }
     else
     {
@@ -429,22 +425,18 @@ bool Texture::Init(const ResTexture& resource)
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             initState,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_Allocation = AllocationHolder(pAllocation);
     }
     else
     {
