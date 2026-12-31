@@ -96,7 +96,7 @@ RayDesc CalcRay(float2 pixel, float4x4 view, float4x4 proj, float tmin, float tm
     // proj : 透視投影行列.
 
     // カメラ位置.
-    float4 pos = -view._11_12_13 * view._14
+    float3 pos = -view._11_12_13 * view._14
                  -view._21_22_23 * view._24
                  -view._31_32_33 * view._34;
 
@@ -104,14 +104,14 @@ RayDesc CalcRay(float2 pixel, float4x4 view, float4x4 proj, float tmin, float tm
     float tanFovY = 1.0f / proj._22;
 
     // レイの方向ベクトル.
-    float dir = normalize(
+    float3 dir = normalize(
         (view._11_12_13 * pixel.x * tanFovY * aspect)
       + (view._21_22_23 * pixel.y * tanFovY)
       - (view._31_32_33)); // 右手系なので，レイの進む向きは-Z方向.
 
     // レイを設定.
     RayDesc result;
-    result.Origin       = pos.xyz;
+    result.Origin       = pos;
     result.Direction    = dir;
     result.TMin         = tmin;
     result.TMax         = tmax;
