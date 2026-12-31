@@ -78,7 +78,9 @@ struct RtPayload
         if (InstanceId == INVALID_ID)
             return false;
         // 自分自身なら未ヒット.
-        if (InstanceId == instanceId && PrimitiveId == primitiveId && GeometryId == geometryId)
+        if (InstanceId  == instanceId
+         && PrimitiveId == primitiveId
+         && GeometryId  == geometryId)
             return false;
         // ヒット.
         return true;
@@ -148,4 +150,4 @@ float3 OffsetRay(const float3 p, const float3 n)
         abs(p.z) < origin ? p.z + float_scale * n.z : p_i.z);
 }
 
-#endif//RT_COMMON_HLSLI
+#endif//ASDX_DXR_HLSLI

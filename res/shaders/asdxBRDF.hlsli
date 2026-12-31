@@ -809,4 +809,42 @@ float3 CalcDispersionIOR(float ior, float dispersion)
     return float3(ior - halfSpread, ior, ior + halfSpread);
 }
 
+//-----------------------------------------------------------------------------
+//      完全鏡面反射かどうかチェックします.
+//-----------------------------------------------------------------------------
+bool IsPerfectSpecular(float3 orm)
+{ return (orm.z == 1.0f && orm.y == 0.0f); }
+
+//-----------------------------------------------------------------------------
+//      完全拡散反射かどうかチェックします.
+//-----------------------------------------------------------------------------
+bool IsPerfectDiffuse(float3 orm)
+{ return (orm.z == 0.0f && orm.y == 1.0f); }
+
+//-----------------------------------------------------------------------------
+//      透明屈折待ていあるかどうかチェックします.
+//-----------------------------------------------------------------------------
+bool IsDielectric(float ior)
+{ return ior > 0.0f; }
+
+//-----------------------------------------------------------------------------
+//      デルタ関数をもつかどうかチェックします.
+//-----------------------------------------------------------------------------
+bool HasDelta(float3 orm, float ior)
+{ return IsPerfectSpecular(orm) || IsDielectric(ior); }
+
+//-----------------------------------------------------------------------------
+//      Diffuseをサンプルするかどうかの確率を求めます.
+//-----------------------------------------------------------------------------
+float CalcDiffuseProb(float3 diffuseColor, float3 specularColor)
+{
+    const float3 lumaBT709 = float3(0.2126f, 0.7152f, 0.0722f);
+
+    // DirectX Raytracing, Tutorial 14.
+    // http://cwyman.org/code/dxrTutors/tutors/Tutor14/tutorial14.md.html
+    float  lumDiffuse  = max(0.01f, dot(lumaBT709, diffuseColor));
+    float  lumSpecular = max(0.01f, dot(lumaBT709, specularColor));
+    return lumDiffuse / (lumDiffuse + lumSpecular);
+}
+
 #endif//ADX_BRDF_HLSLI

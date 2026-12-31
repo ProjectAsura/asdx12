@@ -790,6 +790,12 @@
     <None Include="..\res\shaders\asdxLight.hlsli">
       <Filter>リソース ファイル\shaders</Filter>
     </None>
+    <None Include="..\res\shaders\asdxBindless.hlsli">
+      <Filter>リソース ファイル\shaders</Filter>
+    </None>
+    <None Include="..\res\shaders\asdxAssert.hlsli">
+      <Filter>リソース ファイル\shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="..\res\shaders\asdxColorFilterCS.hlsl">

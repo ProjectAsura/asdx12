@@ -93,6 +93,7 @@
       <HeaderFileOutput>$(ProjectDir)..\res\shaders\Compiled\%(Filename).inc</HeaderFileOutput>
       <AdditionalIncludeDirectories>$(ProjectDir)..\res\shaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>-Qstrip_debug -Zsb -Fd $(ProjectDir)..\res\shaders\Symbol\ %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>ASDX_DEBUG=1</PreprocessorDefinitions>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugMD|x64'">
@@ -118,6 +119,7 @@
       <HeaderFileOutput>$(ProjectDir)..\res\shaders\Compiled\%(Filename).inc</HeaderFileOutput>
       <AdditionalIncludeDirectories>$(ProjectDir)..\res\shaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>-Qstrip_debug -Zsb -Fd $(ProjectDir)..\res\shaders\Symbol\ %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>ASDX_DEBUG=1</PreprocessorDefinitions>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseMT|x64'">
@@ -145,6 +147,7 @@
       <HeaderFileOutput>$(ProjectDir)..\res\shaders\Compiled\%(Filename).inc</HeaderFileOutput>
       <AdditionalOptions>-Qstrip_debug -Zsb -Fd $(ProjectDir)..\res\shaders\Symbol\ %(AdditionalOptions)</AdditionalOptions>
       <EnableDebuggingInformation>true</EnableDebuggingInformation>
+      <SetRootSignature>ASDX_RELEASE=1</SetRootSignature>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseMD|x64'">
@@ -172,6 +175,7 @@
       <HeaderFileOutput>$(ProjectDir)..\res\shaders\Compiled\%(Filename).inc</HeaderFileOutput>
       <AdditionalOptions>-Qstrip_debug -Zsb -Fd $(ProjectDir)..\res\shaders\Symbol\ %(AdditionalOptions)</AdditionalOptions>
       <EnableDebuggingInformation>true</EnableDebuggingInformation>
+      <SetRootSignature>ASDX_RELEASE=1</SetRootSignature>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -402,6 +406,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\include\fnd\asdxMath.inl" />
+    <None Include="..\res\shaders\asdxAssert.hlsli" />
+    <None Include="..\res\shaders\asdxBindless.hlsli" />
     <None Include="..\res\shaders\asdxBRDF.hlsli" />
     <None Include="..\res\shaders\asdxColor.hlsli" />
     <None Include="..\res\shaders\asdxComputeUtil.hlsli" />
