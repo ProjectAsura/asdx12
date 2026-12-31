@@ -662,6 +662,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
     #endif//__ID3D12DeviceTools2_FWD_DEFINED__
 
     #ifdef __ID3D12DeviceDumpFile_INTERFACE_DEFINED__
+    if (deviceDesc.EnableDumpFile)
     {
         auto supportDumpFile = false;
 
@@ -676,24 +677,48 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
 
         if (supportDumpFile)
         {
-            ILOGA("Info : Support DirectX Dump File.");
-            RefPtr<ID3D12DeviceDumpFile> preview;
-            hr = m_pDevice->QueryInterface(IID_PPV_ARGS(preview.GetAddress()));
+            DLOGA("Info : Support DirectX Dump File. DriverTier = %s, OptionsMask = 0x%x", ToString(feature.DumpFileDriverTier), feature.DumpFileDriverOptionsMask);
+
+            RefPtr<ID3D12DeviceDumpFile> dumpFile;
+            hr = m_pDevice->QueryInterface(IID_PPV_ARGS(dumpFile.GetAddress()));
             if (SUCCEEDED(hr))
             {
-                auto options = D3D12_DUMP_FILE_DRIVER_OPTION_NO_OVERHEAD 
-                             | D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS
-                             | D3D12_DUMP_FILE_DRIVER_OPTION_RESOURCES
-                             //| D3D12_DUMP_FILE_DRIVER_OPTION_EVENT_MARKERS
-                ;// options
+                D3D12_DUMP_FILE_DRIVER_OPTIONS options = D3D12_DUMP_FILE_DRIVER_OPTION_NO_OVERHEAD;
+                if (!!(feature.DumpFileDriverOptionsMask & D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS))
+                    options |= D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS;
+                if (!!(feature.DumpFileDriverOptionsMask & D3D12_DUMP_FILE_DRIVER_OPTION_RESOURCES))
+                    options |= D3D12_DUMP_FILE_DRIVER_OPTION_RESOURCES;
 
-                preview->ConfigureDumpFile(options);
+                D3D12_FEATURE_DATA_USER_DEFINED_ANNOTATION annotation = {};
+                hr = CheckFeatureSupport(D3D12_FEATURE_USER_DEFINED_ANNOTATION, &annotation, sizeof(annotation));
+                if (SUCCEEDED(hr))
+                {
+                    if (annotation.Supported == TRUE)
+                    {
+                        if (!!(feature.DumpFileDriverOptionsMask & D3D12_DUMP_FILE_DRIVER_OPTION_EVENT_MARKERS))
+                            options |= D3D12_DUMP_FILE_DRIVER_OPTION_EVENT_MARKERS;
+
+                        RefPtr<ID3D12DeviceTools2> tools2;
+                        hr = m_pDevice->QueryInterface(IID_PPV_ARGS(tools2.GetAddress()));
+                        if (SUCCEEDED(hr))
+                        {
+                            tools2->SetUserDefinedAnnotationMode(D3D12_USER_DEFINED_ANNOTATION_MODE_DRIVER_RETAIL);
+                        }
+                    }
+                }
+
+                hr = dumpFile->ConfigureDumpFile(options);
+                if (FAILED(hr))
+                {
+                    ELOGA("Error : ID3D12DeviceDumpFile::ConfigureDumpFile() Failed. errcode = 0x%x", hr);
+                    return false;
+                }
 
                 // ローカルに保存するように設定.
-                preview->RetainDumpFile(TRUE);
+                dumpFile->RetainDumpFile(TRUE);
 
                 // ダンプ出力時のコールバック関数を設定.
-                preview->SetDumpFileCallbacks(
+                dumpFile->SetDumpFileCallbacks(
                     &OnDumpBegin,
                     &OnDumpEnd);
             }

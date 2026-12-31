@@ -1536,6 +1536,19 @@ D3D12_BARRIER_LAYOUT ToBarrierLayout(D3D12_RESOURCE_STATES states)
     return layout;
 }
 
+//-----------------------------------------------------------------------------
+//      文字列に変換します.
+//-----------------------------------------------------------------------------
+const char* ToString(D3D12_DUMP_FILE_DRIVER_TIER tier)
+{
+    switch(tier)
+    {
+        case D3D12_DUMP_FILE_DRIVER_TIER_NOT_SUPPORTED  : { return "Not Supported."; }
+        case D3D12_DUMP_FILE_DRIVER_TIER_1              : { return "Tier1"; }
+        case D3D12_DUMP_FILE_DRIVER_TIER_2              : { return "Tier2"; }
+        default                                         : { return "Unknown"; }
+    }
+}
 
 } // namespace asdx
 
