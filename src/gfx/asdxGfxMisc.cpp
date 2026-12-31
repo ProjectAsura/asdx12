@@ -1543,10 +1543,10 @@ const char* ToString(D3D12_DUMP_FILE_DRIVER_TIER tier)
 {
     switch(tier)
     {
-        case D3D12_DUMP_FILE_DRIVER_TIER_NOT_SUPPORTED  : { return "Not Supported."; }
-        case D3D12_DUMP_FILE_DRIVER_TIER_1              : { return "Tier1"; }
-        case D3D12_DUMP_FILE_DRIVER_TIER_2              : { return "Tier2"; }
-        default                                         : { return "Unknown"; }
+        case D3D12_DUMP_FILE_DRIVER_TIER_NOT_SUPPORTED  : { return "NOT_SUPPORTED"; }
+        case D3D12_DUMP_FILE_DRIVER_TIER_1              : { return "TIER_1"; }
+        case D3D12_DUMP_FILE_DRIVER_TIER_2              : { return "TIER_2"; }
+        default                                         : { return "UNKNOWN"; }
     }
 }
 
