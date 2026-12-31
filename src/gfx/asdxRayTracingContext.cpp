@@ -639,4 +639,31 @@ const StructuredBuffer& RayTracingContext::GetInstanceTables() const
 const StructuredBuffer& RayTracingContext::GetMaterialTables() const
 { return m_MaterialTables; }
 
+//-----------------------------------------------------------------------------
+//      デバッグ名を設定します.
+//-----------------------------------------------------------------------------
+void RayTracingContext::SetName(LPCWSTR name)
+{ 
+    m_Tlas.SetName(name);
+
+    for(size_t i=0; i<m_Blas.size(); ++i)
+    {
+        wchar_t tag[256] = {};
+        swprintf_s(tag, L"%s_Blas[%llu]", name, i);
+        m_Blas[i].SetName(tag);
+    }
+
+    {
+        wchar_t tag[256] = {};
+        swprintf_s(tag, L"%s_InstanceTable", name);
+        m_InstanceTables.SetName(tag);
+    }
+
+    {
+        wchar_t tag[256] = {};
+        swprintf_s(tag, L"%s_MaterialTable", name);
+        m_MaterialTables.SetName(tag);
+    }
+}
+
 } // namespace asdx

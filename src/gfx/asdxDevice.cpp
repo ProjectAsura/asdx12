@@ -684,6 +684,8 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
             if (SUCCEEDED(hr))
             {
                 D3D12_DUMP_FILE_DRIVER_OPTIONS options = D3D12_DUMP_FILE_DRIVER_OPTION_NO_OVERHEAD;
+
+                // サポートされているオプションをチェックし、有効化.
                 if (!!(feature.DumpFileDriverOptionsMask & D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS))
                     options |= D3D12_DUMP_FILE_DRIVER_OPTION_SHADER_REGISTERS;
                 if (!!(feature.DumpFileDriverOptionsMask & D3D12_DUMP_FILE_DRIVER_OPTION_RESOURCES))
@@ -701,9 +703,7 @@ bool GraphicsSystem::Init(const DeviceDesc& deviceDesc)
                         RefPtr<ID3D12DeviceTools2> tools2;
                         hr = m_pDevice->QueryInterface(IID_PPV_ARGS(tools2.GetAddress()));
                         if (SUCCEEDED(hr))
-                        {
-                            tools2->SetUserDefinedAnnotationMode(D3D12_USER_DEFINED_ANNOTATION_MODE_DRIVER_RETAIL);
-                        }
+                        { tools2->SetUserDefinedAnnotationMode(D3D12_USER_DEFINED_ANNOTATION_MODE_DRIVER_RETAIL); }
                     }
                 }
 
