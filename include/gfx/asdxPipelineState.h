@@ -469,7 +469,7 @@ private:
     struct UploadBuffer
     {
         RefPtr<ID3D12Resource>  Resource;
-        AllocationHolder        HolderAlloc;
+        AllocationHolder        Allocation;
     };
 
     ///////////////////////////////////////////////////////////////////////////

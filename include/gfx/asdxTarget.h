@@ -186,7 +186,7 @@ protected:
     //=========================================================================
     RefPtr<ID3D12Resource>          m_pResource;
     RefPtr<ID3D12Heap>              m_pHeap;
-    AllocationHolder                m_HolderAlloc;
+    AllocationHolder                m_Allocation;
     TargetDesc                      m_Desc;
     D3D12_RESOURCE_STATES           m_PrevState = D3D12_RESOURCE_STATE_COMMON;
 

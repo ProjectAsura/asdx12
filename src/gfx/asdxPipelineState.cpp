@@ -312,22 +312,18 @@ bool CreateShaderTable
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = props.Type;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = pAllocator->CreateResource(
             &allocDesc,
             &desc,
             D3D12_RESOURCE_STATE_COMMON,
             nullptr,
-            &pAllocation,
+            holderAlloc.GetAddress(),
             IID_PPV_ARGS(ppResource));
         if (FAILED(hr))
         {
             ELOGA("Error : D3D12MA::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        holderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -1042,9 +1038,18 @@ void RayTracingPipelineState::State::Reset()
         Dispose(item);
     }
 
-    RayGenTable.HolderAlloc  .Reset();
-    MissTable.HolderAlloc    .Reset();
-    HitGroupTable.HolderAlloc.Reset();
+    {
+        auto allocation = RayGenTable.Allocation.Detach();
+        Dispose(allocation);
+    }
+    {
+        auto allocation = MissTable.Allocation.Detach();
+        Dispose(allocation);
+    }
+    {
+        auto allocation = HitGroupTable.Allocation.Detach();
+        Dispose(allocation);
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -1179,7 +1184,7 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
             pDevice,
             shaderIdentifers,
             m_State.RayGenTable.Resource.GetAddress(),
-            m_State.RayGenTable.HolderAlloc))
+            m_State.RayGenTable.Allocation))
         {
             ELOG("Error : RayGeneration Table Init Failed.");
             return false;
@@ -1199,7 +1204,7 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
             pDevice,
             shaderIdentifers,
             m_State.MissTable.Resource.GetAddress(),
-            m_State.MissTable.HolderAlloc))
+            m_State.MissTable.Allocation))
         {
             ELOG("Error : Miss Shader Table Init Failed.");
             return false;
@@ -1219,7 +1224,7 @@ bool RayTracingPipelineState::Init(const RAYTRACING_PIPELINE_STATE_DESC& desc)
             pDevice,
             shaderIdentifers,
             m_State.HitGroupTable.Resource.GetAddress(),
-            m_State.HitGroupTable.HolderAlloc))
+            m_State.HitGroupTable.Allocation))
         {
             ELOG("Error : HitGroup Table Init Failed.");
             return false;
@@ -1438,7 +1443,7 @@ void RayTracingPipelineState::Recreate()
             pDevice,
             shaderIdentifers,
             state.RayGenTable.Resource.GetAddress(),
-            state.RayGenTable.HolderAlloc))
+            state.RayGenTable.Allocation))
         {
             ELOG("Error : RayGeneration Table Init Failed.");
         }
@@ -1457,7 +1462,7 @@ void RayTracingPipelineState::Recreate()
             pDevice,
             shaderIdentifers,
             state.MissTable.Resource.GetAddress(),
-            state.MissTable.HolderAlloc))
+            state.MissTable.Allocation))
         {
             ELOG("Error : Miss Shader Table Init Failed.");
         }
@@ -1476,7 +1481,7 @@ void RayTracingPipelineState::Recreate()
             pDevice,
             shaderIdentifers,
             state.HitGroupTable.Resource.GetAddress(),
-            state.HitGroupTable.HolderAlloc))
+            state.HitGroupTable.Allocation))
         {
             ELOG("Error : HitGroup Table Init Failed.");
         }

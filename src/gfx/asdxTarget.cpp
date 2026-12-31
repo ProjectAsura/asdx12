@@ -269,7 +269,7 @@ BaseTarget::~BaseTarget()
     auto heap = m_pHeap.Detach();
     Dispose(heap);
 
-    auto allocation = m_HolderAlloc.Detach();
+    auto allocation = m_Allocation.Detach();
     Dispose(allocation);
 }
 
@@ -372,7 +372,7 @@ bool ColorTarget::Init(const TargetDesc* pDesc)
 
     // リソースを初期化.
     auto flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET | D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_HolderAlloc))
+    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitResource() Failed.");
         return false;
@@ -411,7 +411,7 @@ bool ColorTarget::InitAliasing(const TargetDesc* pDesc, const BaseTarget& target
     }
 
     // リソースを初期化.
-    if (!InitAliasingResource(pDesc, target.m_HolderAlloc, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_HolderAlloc))
+    if (!InitAliasingResource(pDesc, target.m_Allocation, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitAliasingResource() Failed.");
         return false;
@@ -679,7 +679,7 @@ bool ColorTarget::InitView()
 //-----------------------------------------------------------------------------
 void ColorTarget::Term()
 {
-    auto allocation = m_HolderAlloc.Detach();
+    auto allocation = m_Allocation.Detach();
     Dispose(allocation);
 
     for(size_t i=0; i<m_HolderRTV.size(); ++i)
@@ -780,7 +780,7 @@ bool DepthTarget::Init(const TargetDesc* pDesc)
 
     // リソースを初期化.
     auto flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_HolderAlloc))
+    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitResource() Failed.");
         return false;
@@ -819,7 +819,7 @@ bool DepthTarget::InitAliasing(const TargetDesc* pDesc, const BaseTarget& target
     }
 
     // リソースを初期化.
-    if (!InitAliasingResource(pDesc, target.m_HolderAlloc, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_HolderAlloc))
+    if (!InitAliasingResource(pDesc, target.m_Allocation, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitAliasingResource() Failed.");
         return false;
@@ -1029,7 +1029,7 @@ bool DepthTarget::InitView()
 //-----------------------------------------------------------------------------
 void DepthTarget::Term()
 {
-    auto allocation = m_HolderAlloc.Detach();
+    auto allocation = m_Allocation.Detach();
     Dispose(allocation);
 
     for(size_t i=0; i<m_HolderDSV.size(); ++i)
@@ -1123,7 +1123,7 @@ bool ComputeTarget::Init(const TargetDesc* pDesc, uint32_t stride)
 
     // リソースを初期化.
     auto flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_HolderAlloc))
+    if (!InitResource(pDesc, flags, m_pResource.GetAddress(), m_pHeap.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitResource() Failed.");
         return false;
@@ -1189,7 +1189,7 @@ bool ComputeTarget::InitAliasing(const TargetDesc* pDesc, uint32_t stride, const
     }
 
     // リソースを初期化.
-    if (!InitAliasingResource(pDesc, target.m_HolderAlloc, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_HolderAlloc))
+    if (!InitAliasingResource(pDesc, target.m_Allocation, target.m_pHeap.GetPtr(), m_pResource.GetAddress(), m_Allocation))
     {
         ELOGA("Error : InitAliasingResource() Failed.");
         return false;
@@ -1406,7 +1406,7 @@ bool ComputeTarget::InitView()
 //-----------------------------------------------------------------------------
 void ComputeTarget::Term()
 {
-    auto allocation = m_HolderAlloc.Detach();
+    auto allocation = m_Allocation.Detach();
     Dispose(allocation);
 
     for(size_t i=0; i<m_HolderUAV.size(); ++i)
