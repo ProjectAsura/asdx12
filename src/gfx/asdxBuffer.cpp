@@ -133,7 +133,7 @@ VertexBuffer::VertexBuffer()
 //-----------------------------------------------------------------------------
 VertexBuffer::VertexBuffer(const VertexBuffer& value)
 : m_Resource    (value.m_Resource)
-, m_HolderAlloc (value.m_HolderAlloc)
+, m_Allocation  (value.m_Allocation)
 , m_Stride      (value.m_Stride)
 { /* DO_NOTHING */ }
 
@@ -188,22 +188,18 @@ bool VertexBuffer::Init(uint64_t size, uint32_t stride)
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = pAllocator->CreateResource(
             &allocDesc,
             &desc,
             state,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -238,7 +234,7 @@ void VertexBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
     m_Stride = 0;
@@ -321,9 +317,9 @@ void VertexBuffer::SetName(LPCWSTR tag)
 //-----------------------------------------------------------------------------
 VertexBuffer& VertexBuffer::operator = (const VertexBuffer& value)
 {
-    m_Resource      = value.m_Resource;
-    m_HolderAlloc   = value.m_HolderAlloc;
-    m_Stride        = value.m_Stride;
+    m_Resource   = value.m_Resource;
+    m_Allocation = value.m_Allocation;
+    m_Stride     = value.m_Stride;
     return *this;
 }
 
@@ -341,9 +337,9 @@ IndexBuffer::IndexBuffer()
 //      コピーコンストラクタです.
 //-----------------------------------------------------------------------------
 IndexBuffer::IndexBuffer(const IndexBuffer& value)
-: m_Resource        (value.m_Resource)
-, m_HolderAlloc     (value.m_HolderAlloc)
-, m_IsShortFormat   (value.m_IsShortFormat)
+: m_Resource     (value.m_Resource)
+, m_Allocation   (value.m_Allocation)
+, m_IsShortFormat(value.m_IsShortFormat)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -397,22 +393,18 @@ bool IndexBuffer::Init(uint64_t size, bool is16BitFormat)
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = pAllocator->CreateResource(
             &allocDesc,
             &desc,
             state,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -447,7 +439,7 @@ void IndexBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 }
@@ -530,7 +522,7 @@ void IndexBuffer::SetName(LPCWSTR tag)
 IndexBuffer& IndexBuffer::operator=(const IndexBuffer& value)
 {
     m_Resource      = value.m_Resource;
-    m_HolderAlloc   = value.m_HolderAlloc;
+    m_Allocation    = value.m_Allocation;
     m_IsShortFormat = value.m_IsShortFormat;
     return *this;
 }
@@ -550,8 +542,8 @@ ConstantBuffer::ConstantBuffer()
 //      コピーコンストラクタです.
 //-----------------------------------------------------------------------------
 ConstantBuffer::ConstantBuffer(const ConstantBuffer& value)
-: m_Resource    (value.m_Resource)
-, m_HolderAlloc (value.m_HolderAlloc)
+: m_Resource  (value.m_Resource)
+, m_Allocation(value.m_Allocation)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -611,22 +603,18 @@ bool ConstantBuffer::Init(uint64_t size)
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             D3D12_RESOURCE_STATE_COMMON,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -659,7 +647,7 @@ void ConstantBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 }
@@ -736,8 +724,8 @@ void ConstantBuffer::SetName(LPCWSTR tag)
 //-----------------------------------------------------------------------------
 ConstantBuffer& ConstantBuffer::operator = (const ConstantBuffer& value)
 {
-    m_Resource      = value.m_Resource;
-    m_HolderAlloc   = value.m_HolderAlloc;
+    m_Resource   = value.m_Resource;
+    m_Allocation = value.m_Allocation;
     return *this;
 }
 
@@ -963,22 +951,18 @@ bool ByteAddressBuffer::Init(uint64_t size, D3D12_RESOURCE_STATES state, uint8_t
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             state,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -1061,7 +1045,7 @@ void ByteAddressBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 
@@ -1252,22 +1236,18 @@ bool StructuredBuffer::Init(uint64_t count, uint32_t stride, D3D12_RESOURCE_STAT
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = heapType;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             state,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -1394,22 +1374,18 @@ bool StructuredBuffer::Init
             D3D12MA::ALLOCATION_DESC allocDesc = {};
             allocDesc.HeapType = D3D12_HEAP_TYPE_DEFAULT;
 
-            D3D12MA::Allocation* pAllocation = nullptr;
-
             auto hr = allocator->CreateResource(
                 &allocDesc,
                 &desc,
                 D3D12_RESOURCE_STATE_COMMON,
                 nullptr,
-                &pAllocation,
+                m_Allocation.GetAddress(),
                 IID_PPV_ARGS(m_Resource.GetAddress()));
             if (FAILED(hr))
             {
                 ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
                 return false;
             }
-
-            m_HolderAlloc.Attach(pAllocation);
         }
         else
         {
@@ -1509,7 +1485,7 @@ void StructuredBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 
@@ -1636,8 +1612,8 @@ ScratchBuffer::ScratchBuffer()
 //      コピーコンストラクタです.
 //-----------------------------------------------------------------------------
 ScratchBuffer::ScratchBuffer(const ScratchBuffer& value)
-: m_Resource    (value.m_Resource)
-, m_HolderAlloc (value.m_HolderAlloc)
+: m_Resource  (value.m_Resource)
+, m_Allocation(value.m_Allocation)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -1680,22 +1656,18 @@ bool ScratchBuffer::Init(size_t size)
         D3D12MA::ALLOCATION_DESC allocDesc = {};
         allocDesc.HeapType = D3D12_HEAP_TYPE_DEFAULT;
 
-        D3D12MA::Allocation* pAllocation = nullptr;
-
         auto hr = allocator->CreateResource(
             &allocDesc,
             &desc,
             D3D12_RESOURCE_STATE_COMMON,
             nullptr,
-            &pAllocation,
+            m_Allocation.GetAddress(),
             IID_PPV_ARGS(m_Resource.GetAddress()));
         if (FAILED(hr))
         {
             ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
             return false;
         }
-
-        m_HolderAlloc.Attach(pAllocation);
     }
     else
     {
@@ -1728,7 +1700,7 @@ void ScratchBuffer::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 }
@@ -1765,7 +1737,7 @@ void ScratchBuffer::SetName(LPCWSTR tag)
 ScratchBuffer& ScratchBuffer::operator = (const ScratchBuffer& value)
 {
     m_Resource    = value.m_Resource;
-    m_HolderAlloc = value.m_HolderAlloc;
+    m_Allocation = value.m_Allocation;
     return *this;
 }
 
@@ -1785,7 +1757,7 @@ AccelerationStructure::AccelerationStructure()
 //-----------------------------------------------------------------------------
 AccelerationStructure::AccelerationStructure(const AccelerationStructure& value)
 : m_Resource    (value.m_Resource)
-, m_HolderAlloc (value.m_HolderAlloc)
+, m_Allocation (value.m_Allocation)
 { /* DO_NOTHING */ }
 
 //-----------------------------------------------------------------------------
@@ -1845,22 +1817,18 @@ bool AccelerationStructure::Init
             D3D12MA::ALLOCATION_DESC allocDesc = {};
             allocDesc.HeapType = D3D12_HEAP_TYPE_DEFAULT;
 
-            D3D12MA::Allocation* pAllocation = nullptr;
-
             auto hr = allocator->CreateResource(
                 &allocDesc,
                 &desc,
                 D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE,
                 nullptr,
-                &pAllocation,
+                m_Allocation.GetAddress(),
                 IID_PPV_ARGS(m_Resource.GetAddress()));
             if (FAILED(hr))
             {
                 ELOG("Error : D3D12MA::Allocator::CreateResource() Failed. errcode = 0x%x", hr);
                 return false;
             }
-
-            m_HolderAlloc = AllocationHolder(pAllocation);
         }
         else
         {
@@ -1920,7 +1888,7 @@ void AccelerationStructure::Term()
     }
     // アロケーションデータを遅延解放.
     {
-        auto allocation = m_HolderAlloc.Detach();
+        auto allocation = m_Allocation.Detach();
         Dispose(allocation);
     }
 }
@@ -1955,8 +1923,8 @@ void AccelerationStructure::SetName(LPCWSTR tag)
 //-----------------------------------------------------------------------------
 AccelerationStructure& AccelerationStructure::operator = (const AccelerationStructure& value)
 {
-    m_Resource    = value.m_Resource;
-    m_HolderAlloc = value.m_HolderAlloc;
+    m_Resource   = value.m_Resource;
+    m_Allocation = value.m_Allocation;
     return *this;
 }
 

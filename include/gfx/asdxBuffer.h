@@ -144,7 +144,7 @@ private:
     // private variables.
     //=========================================================================
     RefPtr<ID3D12Resource>      m_Resource;     //!< リソースです.
-    AllocationHolder            m_HolderAlloc;  //!< アロケーション情報.
+    AllocationHolder            m_Allocation;   //!< アロケーション情報.
     uint32_t                    m_Stride = 0;   //!< 1頂点あたりのサイズです.
 
     //=========================================================================
@@ -270,7 +270,7 @@ private:
     // private variables.
     //=========================================================================
     RefPtr<ID3D12Resource>      m_Resource;     //!< リソースです.
-    AllocationHolder            m_HolderAlloc;  //!< アロケーション情報.
+    AllocationHolder            m_Allocation;   //!< アロケーション情報.
     bool                        m_IsShortFormat = false;
 
     //=========================================================================
@@ -395,7 +395,7 @@ private:
     // private varaibles.
     //=========================================================================
     RefPtr<ID3D12Resource>      m_Resource;     //!< リソースです.
-    AllocationHolder            m_HolderAlloc;  //!< アロケーション情報.
+    AllocationHolder            m_Allocation;   //!< アロケーション情報.
 
     //=========================================================================
     // private methods.
@@ -733,7 +733,7 @@ private:
     // private variables
     //=========================================================================
     RefPtr<ID3D12Resource>      m_Resource;         //!< リソースです.
-    AllocationHolder            m_HolderAlloc;      //!< アロケーション情報.
+    AllocationHolder            m_Allocation;       //!< アロケーション情報.
     DescriptorHolder            m_HolderSRV;
     DescriptorHolder            m_HolderUAV;
     D3D12_RESOURCE_STATES       m_State = D3D12_RESOURCE_STATE_COMMON;  //!< リソースステートです.
@@ -937,7 +937,7 @@ private:
     // private variables.
     //=========================================================================
     RefPtr<ID3D12Resource>      m_Resource;                             //!< リソースです.
-    AllocationHolder            m_HolderAlloc;                          //!< アロケーション情報.
+    AllocationHolder            m_Allocation;                           //!< アロケーション情報.
     DescriptorHolder            m_HolderSRV;
     DescriptorHolder            m_HolderUAV;
     D3D12_RESOURCE_STATES       m_State = D3D12_RESOURCE_STATE_COMMON;  //!< リソースステートです.
@@ -1034,7 +1034,7 @@ private:
     // private variables.
     //=========================================================================
     RefPtr<ID3D12Resource>  m_Resource;
-    AllocationHolder        m_HolderAlloc;
+    AllocationHolder        m_Allocation;
 
     //=========================================================================
     // private methods.
@@ -1130,7 +1130,7 @@ private:
     // private variables.
     //=========================================================================
     RefPtr<ID3D12Resource>  m_Resource;     //!< リソースです.
-    AllocationHolder        m_HolderAlloc;  //!< アロケーション情報.
+    AllocationHolder        m_Allocation;   //!< アロケーション情報.
 
     //=========================================================================
     // private methods.

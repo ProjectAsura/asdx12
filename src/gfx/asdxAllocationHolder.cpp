@@ -35,6 +35,24 @@ AllocationHolder::AllocationHolder(D3D12MA::Allocation* value)
 }
 
 //-----------------------------------------------------------------------------
+//      コピーコンストラクタです.
+//-----------------------------------------------------------------------------
+AllocationHolder::AllocationHolder(const AllocationHolder& value)
+{
+    if (m_Allocation != nullptr)
+    {
+        m_Allocation->Release();
+        m_Allocation = nullptr;
+    }
+
+    m_Allocation = value.m_Allocation;
+    if (m_Allocation != nullptr)
+    {
+        m_Allocation->AddRef();
+    }
+}
+
+//-----------------------------------------------------------------------------
 //      デストラクタです.
 //-----------------------------------------------------------------------------
 AllocationHolder::~AllocationHolder()
@@ -79,12 +97,44 @@ D3D12MA::Allocation* AllocationHolder::GetPtr() const
 { return m_Allocation; }
 
 //-----------------------------------------------------------------------------
+//      アドレスを取得します.
+//-----------------------------------------------------------------------------
+D3D12MA::Allocation** AllocationHolder::GetAddress()
+{ return &m_Allocation; }
+
+//-----------------------------------------------------------------------------
+//      アドレスを取得します.
+//-----------------------------------------------------------------------------
+D3D12MA::Allocation* const* AllocationHolder::GetAddress() const
+{ return &m_Allocation; }
+
+//-----------------------------------------------------------------------------
 //      デバッグ名を設定します.
 //-----------------------------------------------------------------------------
 void AllocationHolder::SetName(const wchar_t* name)
 {
     if (m_Allocation != nullptr)
     { m_Allocation->SetName(name); }
+}
+
+//-----------------------------------------------------------------------------
+//      代入演算子です.
+//-----------------------------------------------------------------------------
+AllocationHolder& AllocationHolder::operator=(const AllocationHolder& value)
+{
+    if (m_Allocation != nullptr)
+    {
+        m_Allocation->Release();
+        m_Allocation = nullptr;
+    }
+
+    m_Allocation = value.m_Allocation;
+    if (m_Allocation != nullptr)
+    {
+        m_Allocation->AddRef();
+    }
+
+    return *this;
 }
 
 } // namespace asdx
